@@ -21,7 +21,7 @@ namespace
 	constexpr int32 NumCorazones = 3;
 	const FLinearColor ColorNumeroReloj(0.33f, 0.17f, 0.06f, 1.f);
 
-	UCanvasPanelSlot* Anclar(UCanvasPanel* Raiz, UWidget* Hijo, FVector2D Ancla, FVector2D Alineacion, FVector2D Posicion)
+	UCanvasPanelSlot* AnclarHud(UCanvasPanel* Raiz, UWidget* Hijo, FVector2D Ancla, FVector2D Alineacion, FVector2D Posicion)
 	{
 		UCanvasPanelSlot* S = Raiz->AddChildToCanvas(Hijo);
 		S->SetAnchors(FAnchors(Ancla.X, Ancla.Y));
@@ -71,7 +71,7 @@ void UQuibarHudWidget::Construir()
 	QuibarUi::EnOverlay(PlacaVidas, FilaCorazones);
 	PlacaVidas->SetRenderTransformPivot(FVector2D(0.f, 0.f));
 	PlacaVidasW = PlacaVidas;
-	Anclar(Raiz, PlacaVidas, FVector2D(0.f, 0.f), FVector2D(0.f, 0.f), FVector2D(24.f, 6.f));
+	AnclarHud(Raiz, PlacaVidas, FVector2D(0.f, 0.f), FVector2D(0.f, 0.f), FVector2D(24.f, 6.f));
 
 	// --- Reloj (arriba al centro) ---
 	UOverlay* PlacaReloj = WidgetTree->ConstructWidget<UOverlay>();
@@ -85,7 +85,7 @@ void UQuibarHudWidget::Construir()
 	QuibarUi::EnOverlay(PlacaReloj, TxtTiempo);
 	PlacaReloj->SetRenderTransformPivot(FVector2D(0.5f, 0.f));
 	CajaReloj = PlacaReloj;
-	Anclar(Raiz, PlacaReloj, FVector2D(0.5f, 0.f), FVector2D(0.5f, 0.f), FVector2D(0.f, 2.f));
+	AnclarHud(Raiz, PlacaReloj, FVector2D(0.5f, 0.f), FVector2D(0.5f, 0.f), FVector2D(0.f, 2.f));
 
 	// --- Contadores (arriba a la derecha) ---
 	UOverlay* PlacaCuentas = WidgetTree->ConstructWidget<UOverlay>();
@@ -96,7 +96,7 @@ void UQuibarHudWidget::Construir()
 	QuibarUi::EnOverlay(PlacaCuentas, FilaCuentas);
 	PlacaCuentas->SetRenderTransformPivot(FVector2D(1.f, 0.f));
 	PlacaCuentasW = PlacaCuentas;
-	Anclar(Raiz, PlacaCuentas, FVector2D(1.f, 0.f), FVector2D(1.f, 0.f), FVector2D(-24.f, 6.f));
+	AnclarHud(Raiz, PlacaCuentas, FVector2D(1.f, 0.f), FVector2D(1.f, 0.f), FVector2D(-24.f, 6.f));
 
 	// --- Barra de progreso (abajo) ---
 	UOverlay* Fondo = WidgetTree->ConstructWidget<UOverlay>();
@@ -133,7 +133,7 @@ void UQuibarHudWidget::Construir()
 	QuibarUi::EnOverlay(Fondo, QuibarUi::ImagenTam(WidgetTree, IconoMeta(P), 118.f, 146.f), HAlign_Right, VAlign_Center, FMargin(0.f, 0.f, 30.f, 8.f));
 	Fondo->SetRenderTransformPivot(FVector2D(0.5f, 1.f));
 	BarraW = Fondo;
-	Anclar(Raiz, Fondo, FVector2D(0.5f, 1.f), FVector2D(0.5f, 1.f), FVector2D(0.f, -8.f));
+	AnclarHud(Raiz, Fondo, FVector2D(0.5f, 1.f), FVector2D(0.5f, 1.f), FVector2D(0.f, -8.f));
 }
 
 void UQuibarHudWidget::AgregarContador(UHorizontalBox* Fila, UTexture2D* Icono, float W, float H, TObjectPtr<UTextBlock>& Texto, TObjectPtr<UWidget>& Caja)

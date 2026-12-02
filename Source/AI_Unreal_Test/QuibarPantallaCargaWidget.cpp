@@ -13,7 +13,7 @@
 namespace
 {
 	// Medidas del diseño (HTML de referencia, lienzo de 1920x1080).
-	const FVector2D Pantalla(1920.f, 1080.f);
+	const FVector2D TamPantallaCarga(1920.f, 1080.f);
 	const FVector2D CentroSticker(960.f, 313.f);
 	constexpr float BarraX = 545.f;		// inicio del relleno de la barra
 	constexpr float BarraAncho = 828.f;
@@ -23,7 +23,7 @@ namespace
 
 	const FLinearColor Crema(1.f, 0.94f, 0.76f);
 	const FLinearColor Amarillo(1.f, 0.92f, 0.63f);
-	const FLinearColor Oro(1.f, 0.83f, 0.38f);
+	const FLinearColor OroCarga(1.f, 0.83f, 0.38f);
 	const FLinearColor Celeste(0.62f, 0.85f, 1.f);
 	const FLinearColor ColTexto(0.93f, 0.96f, 0.98f);
 	const FLinearColor Gris(0.72f, 0.78f, 0.82f);
@@ -114,16 +114,16 @@ void UQuibarPantallaCargaWidget::Construir()
 	Escala->SetStretch(EStretch::ScaleToFill);
 	WidgetTree->RootWidget = Escala;
 	USizeBox* Caja = WidgetTree->ConstructWidget<USizeBox>();
-	Caja->SetWidthOverride(Pantalla.X);
-	Caja->SetHeightOverride(Pantalla.Y);
+	Caja->SetWidthOverride(TamPantallaCarga.X);
+	Caja->SetHeightOverride(TamPantallaCarga.Y);
 	Escala->AddChild(Caja);
 	Lienzo = WidgetTree->ConstructWidget<UCanvasPanel>();
 	Caja->AddChild(Lienzo);
 
 	// Fondo y viñeta de legibilidad.
 	Fondo = NuevaImagen(TEXT("T_Carga_BG_Bonus"));
-	Colocar(Fondo, FVector2D::ZeroVector, Pantalla);
-	Colocar(NuevaImagen(TEXT("T_Carga_Vineta")), FVector2D::ZeroVector, Pantalla);
+	Colocar(Fondo, FVector2D::ZeroVector, TamPantallaCarga);
+	Colocar(NuevaImagen(TEXT("T_Carga_Vineta")), FVector2D::ZeroVector, TamPantallaCarga);
 
 	// Placa superior con el nombre del nivel.
 	Colocar(NuevaImagen(TEXT("T_Carga_Placa")), FVector2D(960.f, 30.f), FVector2D(740.f, 92.f), FVector2D(0.5f, 0.f));
@@ -179,7 +179,7 @@ void UQuibarPantallaCargaWidget::Construir()
 	Colocar(NuevaImagen(TEXT("T_Carga_Etiqueta")), FVector2D(710.f, 634.f), FVector2D(420.f, 74.f));
 	NuevoTexto(TEXT("¿SABÍAS QUE...?"), 26, FLinearColor::White, ETextJustify::Center, FVector2D(920.f, 672.f), FVector2D(380.f, 40.f), FVector2D(0.5f, 0.5f));
 
-	TxtNombre = NuevoTexto(TEXT(""), 44, Oro, ETextJustify::Left, FVector2D(722.f, 706.f), FVector2D(840.f, 56.f), FVector2D::ZeroVector);
+	TxtNombre = NuevoTexto(TEXT(""), 44, OroCarga, ETextJustify::Left, FVector2D(722.f, 706.f), FVector2D(840.f, 56.f), FVector2D::ZeroVector);
 	TxtCientifico = NuevoTexto(TEXT(""), 22, Celeste, ETextJustify::Left, FVector2D(724.f, 782.f), FVector2D(840.f, 30.f), FVector2D::ZeroVector);
 	TxtDato = NuevoTexto(TEXT(""), 26, ColTexto, ETextJustify::Left, FVector2D(722.f, 820.f), FVector2D(850.f, 110.f), FVector2D::ZeroVector);
 	TxtDato->SetAutoWrapText(true);

@@ -14,7 +14,7 @@
 
 namespace
 {
-	const FVector2D Pantalla(1920.f, 1080.f);
+	const FVector2D TamPantallaMision(1920.f, 1080.f);
 	constexpr float PasoX[3] = { 450.f, 678.f, 906.f };	// esquina izquierda de cada medallón (220x220, y = 324)
 	constexpr float FilaY = 360.f;						// centro de la primera fila de la tabla
 	constexpr float FilaPaso = 76.f;
@@ -112,8 +112,8 @@ void UQuibarMisionWidget::Construir()
 	Escala->SetStretch(EStretch::ScaleToFill);
 	WidgetTree->RootWidget = Escala;
 	USizeBox* Caja = WidgetTree->ConstructWidget<USizeBox>();
-	Caja->SetWidthOverride(Pantalla.X);
-	Caja->SetHeightOverride(Pantalla.Y);
+	Caja->SetWidthOverride(TamPantallaMision.X);
+	Caja->SetHeightOverride(TamPantallaMision.Y);
 	Escala->AddChild(Caja);
 	Lienzo = WidgetTree->ConstructWidget<UCanvasPanel>();
 	Caja->AddChild(Lienzo);
