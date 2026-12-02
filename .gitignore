@@ -1,0 +1,11 @@
+# Generado por Unreal / Visual Studio (no se sube)
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+*.sln
+*.slnx
+nul
