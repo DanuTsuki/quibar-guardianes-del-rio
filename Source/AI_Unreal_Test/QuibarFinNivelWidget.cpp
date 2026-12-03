@@ -22,14 +22,14 @@
 
 namespace
 {
-	void AgregarFila(UVerticalBox* Caja, UWidget* Hijo, float Arriba = 6.f)
+	void AgregarFilaFin(UVerticalBox* Caja, UWidget* Hijo, float Arriba = 6.f)
 	{
 		UVerticalBoxSlot* S = Caja->AddChildToVerticalBox(Hijo);
 		S->SetHorizontalAlignment(HAlign_Center);
 		S->SetPadding(FMargin(0.f, Arriba, 0.f, 0.f));
 	}
 
-	UCanvasPanelSlot* Anclar(UCanvasPanel* Raiz, UWidget* Hijo, FVector2D Ancla, FVector2D Alineacion, FVector2D Posicion)
+	UCanvasPanelSlot* AnclarFin(UCanvasPanel* Raiz, UWidget* Hijo, FVector2D Ancla, FVector2D Alineacion, FVector2D Posicion)
 	{
 		UCanvasPanelSlot* S = Raiz->AddChildToCanvas(Hijo);
 		S->SetAnchors(FAnchors(Ancla.X, Ancla.Y));
@@ -135,16 +135,16 @@ void UQuibarFinNivelWidget::Construir()
 	UOverlay* Placa = WidgetTree->ConstructWidget<UOverlay>();
 	QuibarUi::EnOverlay(Placa, QuibarUi::ImagenTam(WidgetTree, P->MarcoPlaca, 900.f, 460.f));
 	UVerticalBox* Textos = WidgetTree->ConstructWidget<UVerticalBox>();
-	AgregarFila(Textos, QuibarUi::Texto(WidgetTree, TEXT("¡A LA BASURA, AL TARRO!"), 34, QuibarUi::Crema), 0.f);
+	AgregarFilaFin(Textos, QuibarUi::Texto(WidgetTree, TEXT("¡A LA BASURA, AL TARRO!"), 34, QuibarUi::Crema), 0.f);
 	TxtLatas = QuibarUi::Texto(WidgetTree, TEXT("LATAS  0"), 44, QuibarUi::Blanco);
-	AgregarFila(Textos, TxtLatas, 2.f);
+	AgregarFilaFin(Textos, TxtLatas, 2.f);
 	TxtPuntos = QuibarUi::Texto(WidgetTree, TEXT("0 PUNTOS"), 70, QuibarUi::Dorado);
 	TxtPuntos->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
-	AgregarFila(Textos, TxtPuntos, 0.f);
+	AgregarFilaFin(Textos, TxtPuntos, 0.f);
 	// Subidos dentro de la madera: el cartel tiene hojas abajo y el puntaje se salía por el borde.
 	QuibarUi::EnOverlay(Placa, Textos, HAlign_Center, VAlign_Center, FMargin(0.f, 0.f, 0.f, 70.f));
 	Marcador = Placa;
-	Anclar(Raiz, Placa, FVector2D(0.f, 0.f), FVector2D(0.5f, 0.f), FVector2D(960.f, 170.f));
+	AnclarFin(Raiz, Placa, FVector2D(0.f, 0.f), FVector2D(0.5f, 0.f), FVector2D(960.f, 170.f));
 
 	// --- Resumen: tablero de madera con cinta de título ---
 	UOverlay* Tablero = WidgetTree->ConstructWidget<UOverlay>();
@@ -187,7 +187,7 @@ void UQuibarFinNivelWidget::Construir()
 		Alto->SetVisibility(ESlateVisibility::Hidden);
 		Filas.Add(Alto);
 		Valores.Add(Valor);
-		AgregarFila(Contenido, Alto, i == 0 ? 0.f : 6.f);
+		AgregarFilaFin(Contenido, Alto, i == 0 ? 0.f : 6.f);
 	}
 
 	// Total dentro del tablero, debajo de las filas.
@@ -203,11 +203,11 @@ void UQuibarFinNivelWidget::Construir()
 	CajaTotal->AddChild(FondoTotal);
 	CajaTotal->SetVisibility(ESlateVisibility::Hidden);
 	PlacaTotal = CajaTotal;
-	AgregarFila(Contenido, CajaTotal, 12.f);
+	AgregarFilaFin(Contenido, CajaTotal, 12.f);
 
 	TxtPosicion = QuibarUi::Texto(WidgetTree, TEXT(""), 32, QuibarUi::Verde);
 	TxtPosicion->SetVisibility(ESlateVisibility::Hidden);
-	AgregarFila(Contenido, TxtPosicion, 6.f);
+	AgregarFilaFin(Contenido, TxtPosicion, 6.f);
 	QuibarUi::EnOverlay(Tablero, Contenido, HAlign_Center, VAlign_Top, FMargin(0.f, 128.f, 0.f, 0.f));
 
 	UOverlay* Cinta = WidgetTree->ConstructWidget<UOverlay>();
@@ -235,14 +235,14 @@ void UQuibarFinNivelWidget::Construir()
 
 	Tablero->SetVisibility(ESlateVisibility::Collapsed);
 	PanelResumen = Tablero;
-	Anclar(Raiz, Tablero, FVector2D(0.f, 0.f), FVector2D(0.5f, 0.f), FVector2D(960.f, 215.f));	// más abajo: la cinta del título ya no se corta arriba
+	AnclarFin(Raiz, Tablero, FVector2D(0.f, 0.f), FVector2D(0.5f, 0.f), FVector2D(960.f, 215.f));	// más abajo: la cinta del título ya no se corta arriba
 
 	// --- Quíbar celebrando (aparece con el total) ---
 	USizeBox* CajaZorro = QuibarUi::ImagenTam(WidgetTree, P->Zorro, 340.f, 456.f);
 	CajaZorro->SetRenderTransformPivot(FVector2D(0.5f, 1.f));
 	CajaZorro->SetVisibility(ESlateVisibility::Collapsed);
 	Zorro = CajaZorro;
-	Anclar(Raiz, CajaZorro, FVector2D(0.f, 0.f), FVector2D(0.5f, 1.f), FVector2D(1750.f, 920.f));
+	AnclarFin(Raiz, CajaZorro, FVector2D(0.f, 0.f), FVector2D(0.5f, 1.f), FVector2D(1750.f, 920.f));
 
 	// --- Botones ---
 	// Cada botón sin texto: [tecla / mando]  [símbolo grande] (avanzar o repetir).
@@ -282,7 +282,7 @@ void UQuibarFinNivelWidget::Construir()
 	BtnRepetir->OnClicked.AddDynamic(this, &UQuibarFinNivelWidget::AlPulsarRepetir);
 	FilaBotones->SetVisibility(ESlateVisibility::Collapsed);
 	PanelBotones = FilaBotones;
-	Anclar(Raiz, FilaBotones, FVector2D(0.f, 0.f), FVector2D(0.5f, 1.f), FVector2D(960.f, 1075.f));
+	AnclarFin(Raiz, FilaBotones, FVector2D(0.f, 0.f), FVector2D(0.5f, 1.f), FVector2D(960.f, 1075.f));
 }
 
 void UQuibarFinNivelWidget::Configurar(int32 InTotalLatas, int32 InPuntosPorLata)

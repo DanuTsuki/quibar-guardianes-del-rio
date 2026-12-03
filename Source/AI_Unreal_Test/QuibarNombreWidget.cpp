@@ -28,13 +28,13 @@ namespace
 	const FLinearColor ColorCasillaVacia(0.13f, 0.06f, 0.02f, 0.9f);
 	const TCHAR* const TextoSubtitulo = TEXT("Escribe tu apodo de 3 letras para la tabla de puntajes");
 
-	constexpr float AltoTecla = 88.f;
+	constexpr float AltoTeclaNombre = 88.f;
 	constexpr float SepTecla = 10.f;
-	constexpr float AnchoLetra = 112.f;
+	constexpr float AnchoLetraNombre = 112.f;
 	constexpr float AnchoLienzo = 1300.f;
 	constexpr int32 NumFilas = 4;
 
-	UCanvasPanelSlot* Anclar(UCanvasPanel* Raiz, UWidget* Hijo, FVector2D Ancla, FVector2D Alineacion, FVector2D Posicion)
+	UCanvasPanelSlot* AnclarNombre(UCanvasPanel* Raiz, UWidget* Hijo, FVector2D Ancla, FVector2D Alineacion, FVector2D Posicion)
 	{
 		UCanvasPanelSlot* S = Raiz->AddChildToCanvas(Hijo);
 		S->SetAnchors(FAnchors(Ancla.X, Ancla.Y));
@@ -44,7 +44,7 @@ namespace
 		return S;
 	}
 
-	void AgregarFila(UVerticalBox* Caja, UWidget* Hijo, float Arriba)
+	void AgregarFilaNombre(UVerticalBox* Caja, UWidget* Hijo, float Arriba)
 	{
 		UVerticalBoxSlot* S = Caja->AddChildToVerticalBox(Hijo);
 		S->SetHorizontalAlignment(HAlign_Center);
@@ -113,7 +113,7 @@ void UQuibarNombreWidget::Construir()
 	UVerticalBox* Contenido = WidgetTree->ConstructWidget<UVerticalBox>();
 
 	TxtSubtitulo = QuibarUi::Texto(WidgetTree, TextoSubtitulo, 36, QuibarUi::Crema);
-	AgregarFila(Contenido, TxtSubtitulo, 0.f);
+	AgregarFilaNombre(Contenido, TxtSubtitulo, 0.f);
 
 	// Placa con las casillas del nombre.
 	UOverlay* PlacaOv = WidgetTree->ConstructWidget<UOverlay>();
@@ -140,7 +140,7 @@ void UQuibarNombreWidget::Construir()
 	QuibarUi::EnOverlay(PlacaOv, FilaCasillas, HAlign_Center, VAlign_Center, FMargin(34.f, 18.f));
 	PlacaOv->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
 	Placa = PlacaOv;
-	AgregarFila(Contenido, PlacaOv, 14.f);
+	AgregarFilaNombre(Contenido, PlacaOv, 14.f);
 
 	// Teclado en pantalla (lienzo con posiciones fijas para poder tocar cada tecla).
 	{
@@ -148,15 +148,15 @@ void UQuibarNombreWidget::Construir()
 		for (int32 f = 0; f < 3; ++f)
 		{
 			const FString Fila = Filas[f];
-			const float Ancho = Fila.Len() * AnchoLetra + (Fila.Len() - 1) * SepTecla;
+			const float Ancho = Fila.Len() * AnchoLetraNombre + (Fila.Len() - 1) * SepTecla;
 			const float X0 = (AnchoLienzo - Ancho) * 0.5f;
 			for (int32 c = 0; c < Fila.Len(); ++c)
 			{
 				FTecla T;
 				T.Etiqueta = Fila.Mid(c, 1);
 				T.Fila = f;
-				T.Pos = FVector2D(X0 + c * (AnchoLetra + SepTecla), f * (AltoTecla + SepTecla));
-				T.Tam = FVector2D(AnchoLetra, AltoTecla);
+				T.Pos = FVector2D(X0 + c * (AnchoLetraNombre + SepTecla), f * (AltoTeclaNombre + SepTecla));
+				T.Tam = FVector2D(AnchoLetraNombre, AltoTeclaNombre);
 				Teclas.Add(T);
 			}
 		}
@@ -170,8 +170,8 @@ void UQuibarNombreWidget::Construir()
 			T.Etiqueta = E.Texto;
 			T.Accion = E.Accion;
 			T.Fila = 3;
-			T.Pos = FVector2D(X, 3 * (AltoTecla + SepTecla));
-			T.Tam = FVector2D(E.Ancho, AltoTecla);
+			T.Pos = FVector2D(X, 3 * (AltoTeclaNombre + SepTecla));
+			T.Tam = FVector2D(E.Ancho, AltoTeclaNombre);
 			X += E.Ancho + SepTecla;
 			Teclas.Add(T);
 		}
@@ -197,7 +197,7 @@ void UQuibarNombreWidget::Construir()
 	}
 	USizeBox* CajaLienzo = WidgetTree->ConstructWidget<USizeBox>();
 	CajaLienzo->SetWidthOverride(AnchoLienzo);
-	CajaLienzo->SetHeightOverride(NumFilas * AltoTecla + (NumFilas - 1) * SepTecla);
+	CajaLienzo->SetHeightOverride(NumFilas * AltoTeclaNombre + (NumFilas - 1) * SepTecla);
 	CajaLienzo->AddChild(LienzoTeclas);
 
 	// El saludo ocupa el sitio del teclado cuando se confirma.
@@ -208,7 +208,7 @@ void UQuibarNombreWidget::Construir()
 	TxtSaludo->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
 	TxtSaludo->SetVisibility(ESlateVisibility::Collapsed);
 	QuibarUi::EnOverlay(ZonaTeclado, TxtSaludo);
-	AgregarFila(Contenido, ZonaTeclado, 18.f);
+	AgregarFilaNombre(Contenido, ZonaTeclado, 18.f);
 
 	// Ayuda de controles.
 	UHorizontalBox* Ayuda = WidgetTree->ConstructWidget<UHorizontalBox>();
@@ -222,7 +222,7 @@ void UQuibarNombreWidget::Construir()
 	Centrar(Ayuda->AddChildToHorizontalBox(QuibarUi::ImagenTam(WidgetTree, P->MandoB, 38.f, 40.f)), 8.f);
 	Centrar(Ayuda->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, TEXT("borrar"), 30, QuibarUi::Crema)), 12.f);
 	Centrar(Ayuda->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, TEXT("ENTER / START  =  ¡LISTO!"), 30, QuibarUi::Dorado)), 40.f);
-	AgregarFila(Contenido, Ayuda, 14.f);
+	AgregarFilaNombre(Contenido, Ayuda, 14.f);
 
 	QuibarUi::EnOverlay(Mesa, Contenido, HAlign_Center, VAlign_Top, FMargin(0.f, 176.f, 0.f, 0.f));
 
@@ -238,14 +238,14 @@ void UQuibarNombreWidget::Construir()
 
 	Mesa->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
 	Tablero = Mesa;
-	Anclar(Raiz, Mesa, FVector2D(0.5f, 0.5f), FVector2D(0.5f, 0.5f), FVector2D(0.f, 40.f));
+	AnclarNombre(Raiz, Mesa, FVector2D(0.5f, 0.5f), FVector2D(0.5f, 0.5f), FVector2D(0.f, 40.f));
 
 	// Quíbar acompaña y reacciona a cada letra.
 	USizeBox* CajaZorro = QuibarUi::ImagenTam(WidgetTree, P->Zorro, 340.f, 456.f);
 	CajaZorro->SetRenderTransformPivot(FVector2D(0.5f, 1.f));
 	CajaZorro->SetVisibility(ESlateVisibility::HitTestInvisible);
 	Zorro = CajaZorro;
-	Anclar(Raiz, CajaZorro, FVector2D(0.f, 0.f), FVector2D(0.5f, 1.f), FVector2D(1800.f, 1060.f));
+	AnclarNombre(Raiz, CajaZorro, FVector2D(0.f, 0.f), FVector2D(0.5f, 1.f), FVector2D(1800.f, 1060.f));
 
 	// Empieza en una tecla central (la A).
 	for (int32 i = 0; i < Teclas.Num(); ++i)
