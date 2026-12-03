@@ -167,13 +167,18 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Quibar|Camara")
 	bool EstaCamaraAtras() const { return bCamaraAtras; }
 
-	/** Distancia del brazo, pitch y cuánto (cm) se retrasa el pivote respecto al personaje con la cámara hacia atrás. */
+	/**
+	 * Distancia del brazo, pitch y cuánto (cm) se retrasa el pivote respecto al personaje con la cámara hacia atrás.
+	 * Valores de 02-12-2026 (2.ª pasada): estilo "Indiana Jones" — cámara baja por delante, el tronco se ve grande detrás de Quíbar
+	 * y el pivote 200 cm por delante del personaje (desfase negativo) deja ver ~9 m del camino que viene (antes ~6,5 m; la 1.ª
+	 * pasada, 1700/−38/−350, mostraba ~12 m pero parecía vista de satélite).
+	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Camara", meta = (ClampMin = "100"))
-	float DistanciaCamaraAtras = 1300.f;
+	float DistanciaCamaraAtras = 1150.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Camara")
-	float PitchCamaraAtras = -27.f;
+	float PitchCamaraAtras = -21.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Camara")
-	float DesfaseCamaraAtras = 100.f;	// poco retraso: Quíbar queda alto en pantalla y se ve el camino que viene
+	float DesfaseCamaraAtras = -200.f;	// negativo = el pivote va por delante del personaje (hacia la cámara): Quíbar queda alto en pantalla y se ve más camino
 
 	/** Lanza al personaje en un salto parabólico que cae justo en `Destino` (mundo) tras `Tiempo` s. Para escenas automáticas. */
 	UFUNCTION(BlueprintCallable, Category = "Quibar|Control")

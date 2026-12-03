@@ -136,7 +136,7 @@ float AQuibarCicloAmanecer::ProgresoDelJugador() const
 	}
 	// Progreso por el camino (0 = cumbre de noche, 1 = represa): como el generador, bajada recorrida / total.
 	const float Avance = FMath::Clamp((YInicio - J->GetActorLocation().Y) / (YInicio - YFin), 0.f, 1.f);
-	return FMath::Lerp(ProgresoMinimo, 1.f, Avance);
+	return FMath::Lerp(ProgresoMinimo, ProgresoFinal, FMath::Pow(Avance, CurvaAvance));
 }
 
 void AQuibarCicloAmanecer::AplicarProgresoManual()
@@ -193,6 +193,11 @@ void AQuibarCicloAmanecer::Tick(float DeltaTime)
 	}
 	const float Objetivo = bAtadoAlJugador ? ProgresoDelJugador() : ProgresoManual;
 	Progreso = FMath::FInterpTo(Progreso, Objetivo, DeltaTime, SuavizadoCiclo);
+	if (FMath::Abs(Progreso - UltimoAplicado) < 0.0005f)
+	{
+		return;	// optimización: el jugador no avanzó lo suficiente para que se note
+	}
+	UltimoAplicado = Progreso;
 	Aplicar(Progreso);
 }
 

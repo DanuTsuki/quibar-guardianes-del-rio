@@ -149,7 +149,7 @@ Por tanto, **los puzzles/eventos con parada pasan al mínimo jugable** (ya no so
 - [ ] Tabla separada por dificultad (para que el tiempo sea comparable).
 - [ ] Pantalla de inicio (attract) que muestre el top 3 para llamar a competir y a volver.
 - [ ] Reset de la tabla solo para el personal (combinación oculta o archivo).
-- [ ] Moderación de nombres: limitar a 3–8 caracteres/iniciales para evitar abusos en pantalla pública.
+- [x] Moderación de nombres (02-12-2026): apodo de máximo 3 letras + filtro de groserías (`QuibarFiltroNombres.h`).
 - [ ] Respaldo: copia del archivo para no perder el ranking si falla el PC.
 
 ## 8. Cámara de caída

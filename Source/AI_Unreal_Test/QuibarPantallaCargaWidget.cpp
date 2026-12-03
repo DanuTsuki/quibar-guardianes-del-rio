@@ -13,7 +13,7 @@
 namespace
 {
 	// Medidas del diseño (HTML de referencia, lienzo de 1920x1080).
-	const FVector2D Pantalla(1920.f, 1080.f);
+	const FVector2D PantallaCarga(1920.f, 1080.f);
 	const FVector2D CentroSticker(960.f, 313.f);
 	constexpr float BarraX = 545.f;		// inicio del relleno de la barra
 	constexpr float BarraAncho = 828.f;
@@ -114,16 +114,16 @@ void UQuibarPantallaCargaWidget::Construir()
 	Escala->SetStretch(EStretch::ScaleToFill);
 	WidgetTree->RootWidget = Escala;
 	USizeBox* Caja = WidgetTree->ConstructWidget<USizeBox>();
-	Caja->SetWidthOverride(Pantalla.X);
-	Caja->SetHeightOverride(Pantalla.Y);
+	Caja->SetWidthOverride(PantallaCarga.X);
+	Caja->SetHeightOverride(PantallaCarga.Y);
 	Escala->AddChild(Caja);
 	Lienzo = WidgetTree->ConstructWidget<UCanvasPanel>();
 	Caja->AddChild(Lienzo);
 
 	// Fondo y viñeta de legibilidad.
 	Fondo = NuevaImagen(TEXT("T_Carga_BG_Bonus"));
-	Colocar(Fondo, FVector2D::ZeroVector, Pantalla);
-	Colocar(NuevaImagen(TEXT("T_Carga_Vineta")), FVector2D::ZeroVector, Pantalla);
+	Colocar(Fondo, FVector2D::ZeroVector, PantallaCarga);
+	Colocar(NuevaImagen(TEXT("T_Carga_Vineta")), FVector2D::ZeroVector, PantallaCarga);
 
 	// Placa superior con el nombre del nivel.
 	Colocar(NuevaImagen(TEXT("T_Carga_Placa")), FVector2D(960.f, 30.f), FVector2D(740.f, 92.f), FVector2D(0.5f, 0.f));

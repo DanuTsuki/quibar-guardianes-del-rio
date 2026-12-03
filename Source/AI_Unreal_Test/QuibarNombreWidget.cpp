@@ -1,4 +1,5 @@
 #include "QuibarNombreWidget.h"
+#include "QuibarFiltroNombres.h"
 #include "QuibarSelectorController.h"
 #include "QuibarUiHelpers.h"
 #include "QuibarUiPack.h"
@@ -25,6 +26,7 @@ namespace
 	const FLinearColor ColorListo(0.38f, 0.78f, 0.42f, 1.f);
 	const FLinearColor ColorTexto(0.33f, 0.17f, 0.06f, 1.f);
 	const FLinearColor ColorCasillaVacia(0.13f, 0.06f, 0.02f, 0.9f);
+	const TCHAR* const TextoSubtitulo = TEXT("Escribe tu apodo de 3 letras para la tabla de puntajes");
 
 	constexpr float AltoTecla = 88.f;
 	constexpr float SepTecla = 10.f;
@@ -110,7 +112,7 @@ void UQuibarNombreWidget::Construir()
 
 	UVerticalBox* Contenido = WidgetTree->ConstructWidget<UVerticalBox>();
 
-	TxtSubtitulo = QuibarUi::Texto(WidgetTree, TEXT("Escribe tu nombre para la tabla de puntajes"), 36, QuibarUi::Crema);
+	TxtSubtitulo = QuibarUi::Texto(WidgetTree, TextoSubtitulo, 36, QuibarUi::Crema);
 	AgregarFila(Contenido, TxtSubtitulo, 0.f);
 
 	// Placa con las casillas del nombre.
@@ -120,12 +122,12 @@ void UQuibarNombreWidget::Construir()
 	for (int32 i = 0; i < MaxLetras; ++i)
 	{
 		USizeBox* Caja = WidgetTree->ConstructWidget<USizeBox>();
-		Caja->SetWidthOverride(84.f);
-		Caja->SetHeightOverride(100.f);
+		Caja->SetWidthOverride(124.f);	// solo 3 casillas: más grandes, estilo arcade
+		Caja->SetHeightOverride(140.f);
 		UBorder* Casilla = QuibarUi::Panel(WidgetTree, ColorCasillaVacia, 16.f, FLinearColor(0.5f, 0.3f, 0.12f, 1.f), 3.f);
 		Casilla->SetHorizontalAlignment(HAlign_Center);
 		Casilla->SetVerticalAlignment(VAlign_Center);
-		UTextBlock* Letra = QuibarUi::Texto(WidgetTree, TEXT(""), 66, ColorTexto);
+		UTextBlock* Letra = QuibarUi::Texto(WidgetTree, TEXT(""), 96, ColorTexto);
 		Casilla->SetContent(Letra);
 		Casilla->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
 		Caja->AddChild(Casilla);
@@ -133,7 +135,7 @@ void UQuibarNombreWidget::Construir()
 		LetrasCasilla.Add(Letra);
 		PopCasilla.Add(0.f);
 		UHorizontalBoxSlot* S = FilaCasillas->AddChildToHorizontalBox(Caja);
-		S->SetPadding(FMargin(6.f, 0.f));
+		S->SetPadding(FMargin(12.f, 0.f));
 	}
 	QuibarUi::EnOverlay(PlacaOv, FilaCasillas, HAlign_Center, VAlign_Center, FMargin(34.f, 18.f));
 	PlacaOv->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
@@ -159,8 +161,8 @@ void UQuibarNombreWidget::Construir()
 			}
 		}
 		struct FEspecial { const TCHAR* Texto; EAccion Accion; float Ancho; };
-		const FEspecial Especiales[3] = { { TEXT("BORRAR"), EAccion::Borrar, 250.f }, { TEXT("ESPACIO"), EAccion::Espacio, 380.f }, { TEXT("¡LISTO!"), EAccion::Listo, 250.f } };
-		const float AnchoFila = 250.f + 380.f + 250.f + 2.f * SepTecla;
+		const FEspecial Especiales[2] = { { TEXT("BORRAR"), EAccion::Borrar, 360.f }, { TEXT("¡LISTO!"), EAccion::Listo, 360.f } };
+		const float AnchoFila = 360.f + 360.f + SepTecla;
 		float X = (AnchoLienzo - AnchoFila) * 0.5f;
 		for (const FEspecial& E : Especiales)
 		{
@@ -281,6 +283,10 @@ void UQuibarNombreWidget::Escribir(TCHAR Letra)
 	}
 	Nombre.AppendChar(TChar<TCHAR>::ToUpper(Letra));
 	PopCasilla[Nombre.Len() - 1] = 1.f;
+	if (Nombre.Len() >= MaxLetras)
+	{
+		Seleccion = IndiceListo();	// con mando: tras la 3.ª letra basta pulsar A para confirmar
+	}
 	ZorroPulso = 1.f;
 	ActualizarCasillas();
 }
@@ -295,6 +301,24 @@ void UQuibarNombreWidget::Borrar()
 	Nombre.LeftChopInline(1);
 	ZorroPulso = 0.5f;
 	ActualizarCasillas();
+}
+
+void UQuibarNombreWidget::RestaurarSubtitulo()
+{
+	TxtSubtitulo->SetText(FText::FromString(TextoSubtitulo));
+	TxtSubtitulo->SetColorAndOpacity(FSlateColor(QuibarUi::Crema));
+}
+
+int32 UQuibarNombreWidget::IndiceListo() const
+{
+	for (int32 i = 0; i < Teclas.Num(); ++i)
+	{
+		if (Teclas[i].Accion == EAccion::Listo)
+		{
+			return i;
+		}
+	}
+	return Seleccion;
 }
 
 void UQuibarNombreWidget::Avisar(const FString& Texto)
@@ -316,6 +340,16 @@ void UQuibarNombreWidget::Confirmar()
 	{
 		Temblor = 1.f;
 		Avisar(TEXT("¡Escribe al menos una letra!"));
+		return;
+	}
+	if (QuibarFiltroNombres::EsOfensivo(Nombre))
+	{
+		// Pantalla pública: se borra el apodo y se pide otro, sin repetir la palabra.
+		Nombre.Empty();
+		ActualizarCasillas();
+		Temblor = 1.f;
+		Avisar(TEXT("Ese apodo no está permitido. ¡Prueba con otro!"));
+		AvisoRestante = 2.6f;
 		return;
 	}
 	ActualizarCasillas();
@@ -343,12 +377,6 @@ void UQuibarNombreWidget::Pulsar(int32 Indice)
 		break;
 	case EAccion::Borrar:
 		Borrar();
-		break;
-	case EAccion::Espacio:
-		if (!Nombre.IsEmpty() && !Nombre.EndsWith(TEXT(" ")))
-		{
-			Escribir(TEXT(' '));
-		}
 		break;
 	case EAccion::Listo:
 		Confirmar();
@@ -527,8 +555,7 @@ void UQuibarNombreWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
 		AvisoRestante -= InDeltaTime;
 		if (AvisoRestante <= 0.f && TSaludo < 0.f)
 		{
-			TxtSubtitulo->SetText(FText::FromString(TEXT("Escribe tu nombre para la tabla de puntajes")));
-			TxtSubtitulo->SetColorAndOpacity(FSlateColor(QuibarUi::Crema));
+			RestaurarSubtitulo();
 		}
 	}
 
@@ -568,7 +595,7 @@ void UQuibarNombreWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
 		FLinearColor Base = T.Accion == EAccion::Borrar ? ColorBorrar : (T.Accion == EAccion::Listo ? ColorListo : ColorTeclaNormal);
 		if (bSel)
 		{
-			Base = FMath::Lerp(Base, ColorTeclaSeleccion, T.Accion == EAccion::Letra || T.Accion == EAccion::Espacio ? 0.9f : 0.45f);
+			Base = FMath::Lerp(Base, ColorTeclaSeleccion, T.Accion == EAccion::Letra ? 0.9f : 0.45f);
 		}
 		T.Fondo->SetBrushColor(Base);
 	}

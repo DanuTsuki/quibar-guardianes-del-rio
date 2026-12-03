@@ -65,6 +65,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Quibar|Loica")
 	FVector PosicionAve() const;
 
+	/** Segundos desde el último Reproducir (incluye el vuelo de llegada). */
+	UFUNCTION(BlueprintCallable, Category = "Quibar|Loica")
+	float TiempoEscena() const { return Tiempo; }
+
+	/** Duración de un ciclo completo de la escena actual, contando el vuelo de llegada (llanto 2,8 s, pulgar 2,6 s, baile 4,8 s). */
+	UFUNCTION(BlueprintCallable, Category = "Quibar|Loica")
+	float DuracionCiclo() const;
+
 protected:
 	virtual void BeginPlay() override;
 

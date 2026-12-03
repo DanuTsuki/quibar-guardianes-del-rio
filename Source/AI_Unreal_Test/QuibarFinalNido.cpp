@@ -8,10 +8,17 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
+#include "QuibarFinNivel3Widget.h"
 #include "QuibarGIAcceso.h"
+#include "QuibarHudWidget.h"
+#include "Blueprint/WidgetBlueprintLibrary.h"
 #include "QuibarLoica.h"
 #include "QuibarPlayerController.h"
 #include "QuibarPersonajeLibre.h"
+#include "QuibarPuntaje.h"
+#include "QuibarSaveGame.h"
+#include "Blueprint/UserWidget.h"
+#include "CollisionQueryParams.h"
 #include "UObject/ConstructorHelpers.h"
 
 AQuibarFinalNido::AQuibarFinalNido()
@@ -27,6 +34,18 @@ AQuibarFinalNido::AQuibarFinalNido()
 	PuntoNido = CreateDefaultSubobject<USceneComponent>(TEXT("PuntoNido"));
 	PuntoNido->SetupAttachment(Zona);
 	PuntoNido->SetRelativeLocation(PuntoNidoRelativo);
+
+	PuntoBaile = CreateDefaultSubobject<USceneComponent>(TEXT("PuntoBaile"));
+	PuntoBaile->SetupAttachment(Zona);
+	PuntoBaile->SetRelativeLocation(PuntoBaileRelativo);
+
+	ClasePanelFinal = UQuibarFinNivel3Widget::StaticClass();
+	// Si existe el Widget Blueprint editable WBP_FinNivel3 (hijo de UQuibarFinNivel3Widget), se usa ese diseño.
+	static ConstructorHelpers::FClassFinder<UQuibarFinNivelWidget> PanelFin(TEXT("/Game/Quibar/UI/WBP_FinNivel3"));
+	if (PanelFin.Succeeded())
+	{
+		ClasePanelFinal = PanelFin.Class;
+	}
 
 	Camara = CreateDefaultSubobject<UCameraComponent>(TEXT("Camara"));
 	Camara->SetupAttachment(Zona);
@@ -59,6 +78,13 @@ void AQuibarFinalNido::BeginPlay()
 	Super::BeginPlay();
 	PuntoNido->SetRelativeLocationAndRotation(PuntoNidoRelativo, FRotator(0.f, GiroNido, 0.f));
 	PuntoNido->SetRelativeScale3D(FVector(EscalaNido));
+	PuntoBaile->SetRelativeLocationAndRotation(PuntoBaileRelativo, FRotator(0.f, GiroNido, 0.f));
+	PuntoBaile->SetRelativeScale3D(FVector(EscalaNido));
+	if (bApoyarEnSuelo)
+	{
+		ApoyarEnSuelo(PuntoNido);
+		ApoyarEnSuelo(PuntoBaile);
+	}
 	Zona->OnComponentBeginOverlap.AddDynamic(this, &AQuibarFinalNido::AlSolapar);
 
 	// El ave espera escondida en el punto del nido (misma escala y giro que el nido).
@@ -106,6 +132,7 @@ void AQuibarFinalNido::Empezar(int32 Ramitas)
 		Origen = GetActorLocation();
 	}
 	QuibarGI::EscribirBool(UGameplayStatics::GetGameInstance(this), TEXT("Meta"), true);
+	GuardarRecord(Ramitas);
 
 	// Las ramitas recogidas salen volando hacia el nido (se dibujan como mucho MaxRamitasVolando).
 	const int32 N = FMath::Min(Ramitas, MaxRamitasVolando);
@@ -128,6 +155,100 @@ void AQuibarFinalNido::Empezar(int32 Ramitas)
 	}
 }
 
+void AQuibarFinalNido::GuardarRecord(int32 Ramitas)
+{
+	// Igual que los niveles 1 (AQuibarMetaFinal) y 2 (AQuibarNadoGameMode): el apodo de 3 letras de la sesión queda en la tabla.
+	UObject* GI = UGameplayStatics::GetGameInstance(this);
+	FQuibarResumenFin& R = Resumen;
+	R = FQuibarResumenFin();
+	R.TiempoSegundos = FMath::Max(0.f, QuibarGI::LeerFloat(GI, TEXT("TiempoLimite")) - QuibarGI::LeerFloat(GI, TEXT("TiempoRestante")));
+	R.Pinas = Ramitas;
+	R.PuntosPinas = Ramitas * PuntosPorRamita;
+	QuibarPuntaje::Completar(R, TiempoReferencia, PuntosPorSegundoSobrante);
+
+	FRecordData Dato;
+	Dato.TiempoSegundos = R.TiempoSegundos;
+	Dato.Pinas = Ramitas;
+	Dato.Puntos = R.Total;
+	if (!AQuibarSelectorController::NombreJugador.IsEmpty()) { Dato.Nombre = AQuibarSelectorController::NombreJugador; }
+	Dato.Dificultad = R.Dificultad;
+	Dato.Nivel = UGameplayStatics::GetCurrentLevelName(this, true);
+	Dato.Fecha = FDateTime::Now();
+	if (ForzarNido == 0)	// la prueba de la escena final no ensucia la tabla
+	{
+		R.Posicion = UQuibarSaveGame::GuardarRecord(Dato);
+	}
+}
+
+void AQuibarFinalNido::ApoyarEnSuelo(USceneComponent* Punto)
+{
+	if (!Punto || !GetWorld())
+	{
+		return;
+	}
+	const FVector P = Punto->GetComponentLocation();
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(QuibarNidoSuelo), true, this);
+	if (Loica) { Q.AddIgnoredActor(Loica); }
+	if (APawn* Jugador = UGameplayStatics::GetPlayerPawn(this, 0)) { Q.AddIgnoredActor(Jugador); }
+	FHitResult Hit;
+	if (GetWorld()->LineTraceSingleByChannel(Hit, P + FVector(0.f, 0.f, 300.f), P - FVector(0.f, 0.f, 2000.f), ECC_Visibility, Q))
+	{
+		Punto->SetWorldLocation(Hit.ImpactPoint);
+	}
+}
+
+FVector AQuibarFinalNido::CentroEscena() const
+{
+	const FVector Base = BailaFuera()
+		? (PuntoNido->GetComponentLocation() + PuntoBaile->GetComponentLocation()) * 0.5f
+		: PuntoNido->GetComponentLocation();
+	return Base + FVector(0.f, 0.f, 50.f * EscalaNido * 0.5f);
+}
+
+void AQuibarFinalNido::EmpezarPanorama()
+{
+	bPanorama = true;
+	RelojPanorama = 0.f;
+	PanoInicioPos = Camara->GetComponentLocation();
+	PanoInicioRot = Camara->GetComponentRotation();
+	PanoInicioFOV = Camara->FieldOfView;
+	// Foco fijo (no sigue el baile, para que la toma no tiemble): entre Quíbar y la Loica.
+	PanoFoco = GetActorLocation();
+	const APawn* Jugador = UGameplayStatics::GetPlayerPawn(this, 0);
+	if (Jugador && Loica) { PanoFoco = (Jugador->GetActorLocation() + Loica->PosicionAve()) * 0.5f; }
+	else if (Loica) { PanoFoco = Loica->PosicionAve(); }
+	// Sin HUD durante la toma (el resumen también lo esconde).
+	TArray<UUserWidget*> Huds;
+	UWidgetBlueprintLibrary::GetAllWidgetsOfClass(this, Huds, UQuibarHudWidget::StaticClass(), true);
+	for (UUserWidget* W : Huds)
+	{
+		if (UQuibarHudWidget* Hud = Cast<UQuibarHudWidget>(W)) { Hud->SetOculto(true); }
+	}
+}
+
+void AQuibarFinalNido::MostrarPanelFinal()
+{
+	bPanelMostrado = true;
+	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+	if (!PC || !ClasePanelFinal)
+	{
+		return;
+	}
+	UQuibarFinNivelWidget* W = CreateWidget<UQuibarFinNivelWidget>(PC, ClasePanelFinal);
+	if (!W)
+	{
+		return;
+	}
+	if (AQuibarPlayerController* QPC = Cast<AQuibarPlayerController>(PC))
+	{
+		QPC->SetInactividadActiva(false);	// el resumen tiene su propia espera antes de volver al selector
+	}
+	bVolvio = true;	// ya no vuelve solo tras SegundosAntesDeVolver: lo hace el resumen
+	W->AddToViewport(150);
+	W->MostrarResumen(Resumen);
+	PC->bShowMouseCursor = false;
+}
+
 void AQuibarFinalNido::MostrarNido()
 {
 	Fase = EFase::Nido;
@@ -138,11 +259,18 @@ void AQuibarFinalNido::MostrarNido()
 		if (C) { C->DestroyComponent(); }
 	}
 	Volando.Reset();
+	// Durante la escena (baile + cinemática) el jugador no toca nada: que la inactividad no lo mande al selector a mitad.
+	// Si no llega a aparecer el resumen, el respaldo `SegundosAntesDeVolver` vuelve igual.
+	if (AQuibarPlayerController* QPC = Cast<AQuibarPlayerController>(UGameplayStatics::GetPlayerController(this, 0)))
+	{
+		QPC->SetInactividadActiva(false);
+	}
 	// Cámara cinemática: parte ya mirando al nido y el jugador la ve por una mezcla suave.
 	{
 		const FVector V(VistaCamaraM.X, -VistaCamaraM.Z, VistaCamaraM.Y);	// glTF -> Unreal
-		const FVector Pos = PuntoNido->GetComponentTransform().TransformPosition(V * 50.f);
-		const FVector Centro = PuntoNido->GetComponentLocation() + FVector(0.f, 0.f, 50.f * EscalaNido * 0.5f);
+		// Relativa al centro de la escena (el nido, o entre el nido y el pedestal del baile) y girada como el nido.
+		const FVector Centro = CentroEscena();
+		const FVector Pos = Centro + PuntoNido->GetComponentTransform().TransformVector(V * 50.f * (BailaFuera() ? AlejarCamaraBaile : 1.f));
 		Camara->SetWorldLocationAndRotation(Pos, (Centro - Pos).Rotation());
 		if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
 		{
@@ -155,6 +283,11 @@ void AQuibarFinalNido::MostrarNido()
 	if (Loica)
 	{
 		Loica->AterrizajeZ = NidoElegido == 3 ? 0.42f : 0.04f;
+		// La Loica anida en el suelo: llora o da el pulgar dentro del nido, pero el breakdance va al punto de baile (a un lado,
+		// a la vista). El baile se hace 0,42 m por delante de su raíz: se retrasa lo mismo para quedar centrado en el pedestal.
+		USceneComponent* Donde = BailaFuera() ? PuntoBaile.Get() : PuntoNido.Get();
+		Loica->AttachToComponent(Donde, FAttachmentTransformRules::SnapToTargetIncludingScale);
+		Loica->SetActorRelativeLocation(BailaFuera() ? FVector(0.f, 0.42f * Loica->UnidadCm, 0.f) : FVector::ZeroVector);
 		// El ave espera escondida a que el nido termine de aparecer; llega 0,5 s después (ver Tick).
 		Loica->Ocultar();
 	}
@@ -190,16 +323,45 @@ void AQuibarFinalNido::Tick(float DeltaTime)
 		return;
 	}
 
+	// Cinemática final: la cámara se aleja, sube y gira hacia la represa del fondo; después, el resumen.
+	if (bPanorama)
+	{
+		RelojPanorama += DeltaTime;
+		const float A = FMath::Clamp(RelojPanorama / FMath::Max(DuracionPanorama, 0.01f), 0.f, 1.f);
+		const float S = A * A * (3.f - 2.f * A);	// entrada y salida suaves
+		// Toma final: alta y detrás de Quíbar y la Loica, con los dos abajo y la represa al fondo.
+		FVector Atras = PanoFoco - PuntoRepresa;
+		Atras.Z = 0.f;
+		const FVector Fin = PanoFoco + Atras.GetSafeNormal() * AlejamientoPanorama + FVector(0.f, 0.f, SubidaPanorama);
+		const FVector Pos = FMath::Lerp(PanoInicioPos, Fin, S);
+		const FVector Mira = FMath::Lerp(PanoFoco, PuntoRepresa, MezclaMiradaRepresa);
+		const FQuat RotFin = (Mira - Fin).Rotation().Quaternion();
+		Camara->SetFieldOfView(FMath::Lerp(PanoInicioFOV, FOVPanorama, S));
+		Camara->SetWorldLocationAndRotation(Pos, FQuat::Slerp(PanoInicioRot.Quaternion(), RotFin, S));
+		if (!bPanelMostrado && RelojPanorama >= DuracionPanorama + PausaPanorama)
+		{
+			MostrarPanelFinal();
+		}
+		return;
+	}
+
 	// Fase Nido: la cámara sigue al ave (mezcla entre el centro del nido y el ave para que no se salga de cuadro).
 	if (Loica && Camara)
 	{
-		const FVector Centro = PuntoNido->GetComponentLocation() + FVector(0.f, 0.f, 50.f * EscalaNido * 0.5f);
-		const FVector Objetivo = bAveLlego ? FMath::Lerp(Centro, Loica->PosicionAve(), 0.75f) : Centro;
+		const FVector Centro = CentroEscena();
+		const FVector Objetivo = bAveLlego ? FMath::Lerp(Centro, Loica->PosicionAve(), BailaFuera() ? 0.3f : 0.75f) : Centro;
 		const FRotator Deseada = (Objetivo - Camara->GetComponentLocation()).Rotation();
 		Camara->SetWorldRotation(FMath::RInterpTo(Camara->GetComponentRotation(), Deseada, DeltaTime, 6.f));
 	}
 
-	// Como en los demás niveles del kiosco: tras la escena final se vuelve al selector de niveles.
+	// Resumen de puntaje cuando el ave termina un ciclo completo de su reacción (no de inmediato).
+	if (Loica && bAveLlego && !bPanelMostrado && !bPanorama && Loica->TiempoEscena() >= Loica->DuracionCiclo() + PausaTrasCiclo)
+	{
+		if (DuracionPanorama > 0.f) { EmpezarPanorama(); }
+		else { MostrarPanelFinal(); }
+	}
+
+	// Respaldo (sin pantalla de resumen): como en los demás niveles del kiosco, se vuelve al selector de niveles.
 	if (SegundosAntesDeVolver > 0.f && !bVolvio && Reloj >= SegundosAntesDeVolver && ForzarNido == 0)
 	{
 		bVolvio = true;

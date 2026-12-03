@@ -50,6 +50,17 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Amanecer", meta = (ClampMin = "0", ClampMax = "0.5"))
 	float ProgresoMinimo = 0.14f;
 
+	/**
+	 * Progreso del ciclo al llegar al final del camino. 0,6 = pleno día (de 0,52 a 0,88 el generador pasa del día al atardecer,
+	 * y con 1 el nivel terminaba naranjo). Pedido 02-12-2026: empieza de noche y se hace de día de a poco, sin atardecer.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Amanecer", meta = (ClampMin = "0.3", ClampMax = "1"))
+	float ProgresoFinal = 0.6f;
+
+	/** Curva del avance (>1 = la noche dura más al principio y el día llega hacia el final). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Amanecer", meta = (ClampMin = "0.5", ClampMax = "3"))
+	float CurvaAvance = 1.4f;
+
 	/** Rapidez con la que el ciclo sigue al objetivo (evita saltos al reaparecer). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Amanecer", meta = (ClampMin = "0.1"))
 	float SuavizadoCiclo = 1.5f;
@@ -126,6 +137,8 @@ public:
 	float Progreso = 0.f;
 
 private:
+	/** Último progreso aplicado: si no cambia, no se vuelve a tocar sol, cielo, niebla ni materiales (cada cambio de luz rehace su proxy de render). */
+	float UltimoAplicado = -1.f;
 	UPROPERTY(Transient) TObjectPtr<ADirectionalLight> Sol;
 	UPROPERTY(Transient) TObjectPtr<ASkyLight> LuzCielo;
 	UPROPERTY(Transient) TObjectPtr<AExponentialHeightFog> Niebla;

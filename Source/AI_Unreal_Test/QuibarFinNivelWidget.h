@@ -74,6 +74,8 @@ protected:
 	virtual bool UsaFilaPinas() const { return true; }
 	virtual FString EtiquetaLatas() const { return TEXT("Latas al tarro"); }
 	virtual UTexture2D* IconoLatas() const;
+	/** Texto del botón "Siguiente" (todos los botones vuelven al selector del kiosco). */
+	virtual FString TextoSiguiente() const { return TEXT("Ir al Nivel 2"); }
 
 	virtual void NativeOnInitialized() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;

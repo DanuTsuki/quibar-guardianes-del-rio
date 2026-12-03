@@ -111,6 +111,11 @@ void AQuibarRamita::Tick(float DeltaTime)
 		}
 		return;
 	}
+	// Optimización: fuera de cámara no se anima (cada ramita mueve 3 componentes y 2 materiales por cuadro; hay ~47).
+	if (!Malla->WasRecentlyRendered(0.25f) && !Halo->WasRecentlyRendered(0.25f))
+	{
+		return;
+	}
 	Malla->AddRelativeRotation(FRotator(0.f, VelocidadGiro * DeltaTime, 0.f));
 
 	// Destello: la estrella late (crece, brilla y se apaga) mirando a la cámara, y la rama brilla con ella.

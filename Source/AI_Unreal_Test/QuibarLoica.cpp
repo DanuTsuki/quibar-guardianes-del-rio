@@ -107,6 +107,18 @@ FVector AQuibarLoica::PosicionAve() const
 	return RaizAve ? RaizAve->GetComponentLocation() : GetActorLocation();
 }
 
+float AQuibarLoica::DuracionCiclo() const
+{
+	const float Vuelo = bConVuelo ? 1.35f : 0.f;	// igual que DuracionVuelo en Tick
+	switch (Escena)
+	{
+	case EQuibarEscenaLoica::Llorar: return Vuelo + 2.8f;	// AnimLlorar repite cada 2,8 s
+	case EQuibarEscenaLoica::Pulgar: return Vuelo + 2.6f;	// el pulgar sube a los 0,7-1,1 s y luego queda meneándose
+	case EQuibarEscenaLoica::Bailar: return Vuelo + 4.8f;	// toprock + headspin + freeze
+	default: return 1.f / 0.55f;
+	}
+}
+
 void AQuibarLoica::Ocultar()
 {
 	bActiva = false;

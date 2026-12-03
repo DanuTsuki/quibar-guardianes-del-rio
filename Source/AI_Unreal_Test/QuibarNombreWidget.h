@@ -10,7 +10,7 @@ class UTextBlock;
 class UWidget;
 
 /**
- * Pantalla "¿Cómo te llamas?" del inicio de cada sesión del kiosco, armada por código con el pack de arte:
+ * Pantalla "¿Cómo te llamas?" (apodo de hasta 3 letras, con filtro de groserías en QuibarFiltroNombres.h) del inicio de cada sesión del kiosco, armada por código con el pack de arte:
  * tablero de madera con cinta, placa con casillas que se rellenan con rebote, teclado en pantalla (táctil),
  * Quíbar que reacciona a cada letra y saludo "¡HOLA, NOMBRE!" al confirmar.
  *
@@ -24,7 +24,8 @@ class AI_UNREAL_TEST_API UQuibarNombreWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	static constexpr int32 MaxLetras = 10;
+	/** Apodo de 3 letras como máximo (estilo arcade; pedido del docente para la pantalla pública). */
+	static constexpr int32 MaxLetras = 3;
 
 	/** Segundos sin tocar nada antes de volver a la panorámica (el visitante se fue). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Nombre")
@@ -43,7 +44,7 @@ protected:
 	virtual FReply NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
 
 private:
-	enum class EAccion : uint8 { Letra, Borrar, Espacio, Listo };
+	enum class EAccion : uint8 { Letra, Borrar, Listo };
 
 	struct FTecla
 	{
@@ -67,6 +68,8 @@ private:
 	void ActualizarCasillas();
 	void Avisar(const FString& Texto);
 	void MarcarActividad() { Inactivo = 0.f; }
+	void RestaurarSubtitulo();
+	int32 IndiceListo() const;
 
 	UPROPERTY() TObjectPtr<UWidget> Tablero;
 	UPROPERTY() TObjectPtr<UBorder> Atenuado;

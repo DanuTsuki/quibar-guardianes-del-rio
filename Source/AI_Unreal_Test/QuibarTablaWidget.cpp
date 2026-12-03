@@ -11,7 +11,7 @@
 
 namespace
 {
-	const FLinearColor Oro(1.f, 0.82f, 0.2f, 1.f);
+	const FLinearColor OroTabla(1.f, 0.82f, 0.2f, 1.f);
 
 	// Medidas del pack (set hud selector): el panel armado es de 460x468 y trae título, "NIVEL n" y pie dibujados.
 	constexpr float AnchoPanel = 460.f;
@@ -122,7 +122,7 @@ void UQuibarTablaWidget::Construir()
 		UTexture2D* Medalla = P->MedallasPuesto.IsValidIndex(i) ? P->MedallasPuesto[i].Get() : nullptr;
 		ImagenEn(WidgetTree, Contenido, Medalla, FVector2D(MedallaX, Y + 2.f), FVector2D(48.f, 48.f));
 		TxtNombre.Add(TextoEn(WidgetTree, Contenido, TEXT("---"), 26, QuibarUi::Blanco, FVector2D(NombreX, Y + TamFila.Y * 0.5f), 0.5f, ETextJustify::Center));
-		TxtPuntos.Add(TextoEn(WidgetTree, Contenido, TEXT("---"), 26, Oro, FVector2D(PuntosX, Y + TamFila.Y * 0.5f), 0.5f, ETextJustify::Center));
+		TxtPuntos.Add(TextoEn(WidgetTree, Contenido, TEXT("---"), 26, OroTabla, FVector2D(PuntosX, Y + TamFila.Y * 0.5f), 0.5f, ETextJustify::Center));
 	}
 
 	Placa->SetRenderTransformPivot(FVector2D(0.f, 0.f));
@@ -160,7 +160,7 @@ void UQuibarTablaWidget::Refrescar(const FString& Mapa, int32 IndiceNivel)
 			// Sin nombre se muestra la dificultad jugada (igual que en la pantalla Preparar).
 			TxtNombre[i]->SetText(FText::FromString(bSinNombre ? QuibarPuntaje::NombreDificultad(R.Dificultad) : R.Nombre.ToUpper().Left(10)));
 			TxtPuntos[i]->SetText(FText::FromString(FString::Printf(TEXT("%d pts"), R.Puntos)));
-			TxtPuntos[i]->SetColorAndOpacity(FSlateColor(i == 0 ? Oro : QuibarUi::Verde));
+			TxtPuntos[i]->SetColorAndOpacity(FSlateColor(i == 0 ? OroTabla : QuibarUi::Verde));
 			TxtNombre[i]->SetColorAndOpacity(FSlateColor(QuibarUi::Blanco));
 		}
 		else

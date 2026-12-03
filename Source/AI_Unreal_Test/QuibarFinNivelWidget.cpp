@@ -276,7 +276,7 @@ void UQuibarFinNivelWidget::Construir()
 	};
 
 	UHorizontalBox* FilaBotones = WidgetTree->ConstructWidget<UHorizontalBox>();
-	FilaBotones->AddChildToHorizontalBox(NuevoBoton(P->BtnTurquesa, TEXT("Ir al Nivel 2"), P->TeclaEspacio, 88.f, 34.f, P->MandoA, P->IconoAvanzar, BtnSiguiente))->SetPadding(FMargin(0.f, 0.f, 4.f, 0.f));
+	FilaBotones->AddChildToHorizontalBox(NuevoBoton(P->BtnTurquesa, TextoSiguiente(), P->TeclaEspacio, 88.f, 34.f, P->MandoA, P->IconoAvanzar, BtnSiguiente))->SetPadding(FMargin(0.f, 0.f, 4.f, 0.f));
 	FilaBotones->AddChildToHorizontalBox(NuevoBoton(P->BtnNaranja, TEXT("Jugar de nuevo"), P->TeclaEsc, 40.f, 38.f, P->MandoB, P->IconoRepetir, BtnRepetir))->SetPadding(FMargin(4.f, 0.f, 0.f, 0.f));
 	BtnSiguiente->OnClicked.AddDynamic(this, &UQuibarFinNivelWidget::AlPulsarSiguiente);
 	BtnRepetir->OnClicked.AddDynamic(this, &UQuibarFinNivelWidget::AlPulsarRepetir);
