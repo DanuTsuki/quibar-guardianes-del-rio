@@ -1090,3 +1090,21 @@ Prueba en el editor (PIE): arranca con `BP_QuibarGameMode_C`, el personaje corre
   - La prueba dejó otro récord de prueba (115 pts, apodo "TES") en la tabla del nivel 3 de este PC.
 - (02-12-2026) **Cinemática final más alta y con los personajes.** Pedido: más altura y que la toma enfoque a Quíbar, la Loica y la represa. `EmpezarPanorama` fija un foco entre Quíbar y la Loica; la cámara termina 3200 cm atrás y 2500 arriba de ese foco, mira 14 % hacia la represa y abre el lente de 60° a 82° (`AlejamientoPanorama`, `SubidaPanorama`, `MezclaMiradaRepresa`, `FOVPanorama`; se quitó `PitchPanorama`). Ajustado en vivo en PIE: se ven la represa completa, la plaza, Quíbar, la Loica bailando en el pedestal y el nido.
 - (03-12-2026) **Soporte de cualquier mando.** Unreal solo leía XInput, así que un PS4 no respondía. Se añadió `QuibarMandos` (dispositivo de entrada en C++ sobre SDL3 3.4.22, zlib) que entrega las teclas `Gamepad_*` estándar e ignora los XInput para no duplicar. Compila y pasa `Quibar.Mandos.Traduccion` (mando virtual). **Falta probar con PS4/PS5 reales y en juego empaquetado.** PS3 original sigue necesitando DsHidMini.
+
+- **03-12-2026 — Nivel 2: camino ordenado y más fácil (solo `lvl2`, sin C++).** Pedido del usuario: costaba pasar y al final había muchos peces sueltos.
+  - Los 20 tarros del río **no se mueven** (primero se pusieron en fila como guía y el usuario pidió devolverlos: no quiere que se regalen). El camino se despeja solo moviendo enemigos y anzuelos.
+  - Enemigos: 12 → 7 (más la pancora del fondo, sin cambios), velocidad 110 (antes 140–170) y recorrido 600 (antes 900).
+  - Anzuelos: `Margen` 110 → 60; los tres anzuelos sueltos subieron (z −100, 0, −100).
+  - Sala: pasarelas eléctricas 1,5 s encendidas / 4 s apagadas (antes 2/3); barridos con `Periodo` 6 / 6,6 / 5,4 s.
+  - Familia final: de 6 peces gigantes de especies mezcladas a 2 puyes rojos pequeños (la especie del pez rescatado). Se quitaron además 5 peces de adorno y el resto se subió cerca de la superficie.
+  - Verificado con capturas del editor y arranque de PIE. **No verificado jugando** (la dificultad y los huecos hay que probarlos a mano). Para deshacer: `git checkout Content/lvl2.umap`.
+- **03-12-2026 — Nivel 2: muro inclinado de la represa (entrada).** Al liberar el pez se apagaba el único muro invisible (`QuibarTuboPortal_2`, vertical en x −7800) y se podía atravesar la represa por encima del tubo (la colisión del mapa está en x −5700). Nuevo `QuibarBloqueo_7` (`N2_Muro_Represa_Entrada`, siempre activo): (−7168, 0, −75), pitch −12,8, `Extension` (60, 700, 1615); sigue la cara visible de x −7578 (z −1600) a x −6890 (z 1500). Verificado con trazas en el editor; **no probado nadando**.
+- **03-12-2026 — Nivel 2: dificultad media, balancín, familia final y flecha.**
+  - Peces: vuelven 3 enemigos (10 en total más la pancora; velocidad 130, recorrido 700) y 5 de adorno.
+  - Final (x > 12500): solo la familia del pez rescatado, 7 `puye_rojo` con etiqueta `FamiliaPez`.
+  - Nueva `AQuibarPlataformaBalancin` (`AnguloMaximo` 18°, `Rapidez` 2,5): reemplaza a la cinta fija `StaticMeshActor_46` (`N2_Plataforma_Balancin`, misma malla y posición).
+  - Flecha guía más baja y chica: `AlturaSobreNadador` 540 → 340, `Escala` 4,2 → 3,4, `Balanceo` 45 → 30.
+  - Compilado (`Result: Succeeded`). En PIE: misión y cuenta 3-2-1 arrancan, la plataforma baja del lado donde está Quíbar (−12,9° cerca de la punta) y la flecha se ve sobre la cabeza. **No verificado:** recorrido completo a mano ni el final con la familia bailando.
+- **03-12-2026 — Resumen del nivel 2:** `WBP_FinNivel2` tenía escrito "Vasos recogidos" con el ícono del vaso (el diseño del WBP manda sobre `EtiquetaLatas()` del C++). `EtiquetaFila2` = "Tarros recogidos", `IconoFila2` = `T_Pack_Barril`. Compilado y guardado; no visto en juego.
+- **03-12-2026 — Resumen del nivel 2:** `TxtPosicion` de `WBP_FinNivel2` baja de y=548 a 592 (como el nivel 1): tapaba el total de puntos.
+- **03-12-2026 — Balancín vuelca:** si Quíbar se queda en la esquina, la plataforma sigue bajando (hasta 34°), lo suelta y vuelve a nivelarse. Probado en PIE: cayó a la plataforma de abajo (sin perder corazón) y el balancín quedó en 0°. Falta jugarlo a mano (escapar antes del vuelco no se probó).

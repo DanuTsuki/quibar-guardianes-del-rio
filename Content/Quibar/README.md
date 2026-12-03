@@ -237,6 +237,9 @@ Efecto visual (03-11-2026): mientras está activa, la eléctrica crepita (los ca
 `N2_PP_Sala` (PostProcessVolume local sobre la sala x −4950…3450, z −2200…1700, `BlendRadius` 200, prioridad 10): saturación 0,55-0,6, `ColorGain` (1,6; 1,2; 0,75) y `AutoExposureBias` +0,4 para que dentro no parezca bajo el agua. Más 6 `PointLight` `N2_Luz_Sala_0..5` (carpeta `Sala`, Movable, sin sombras, color cálido) puestas lejos delante del fondo (y = 1100, a z −300 y 700) con **caída lineal** (`bUseInverseSquaredFalloff` apagado, exponente 1), radio 42 m, `SourceRadius` 400 e intensidad 3: así la luz se reparte pareja y no hace círculos brillantes en las paredes (con caída cuadrática y luces a 3,5 m del fondo sí los hacía). Si en el PC del kiosco baja el FPS, borrar luces antes que el PP.
 
 
+## Balancín de la sala (03-12-2026)
+`AQuibarPlataformaBalancin` (C++, `QuibarPlataformaBalancin.h/.cpp`): gira sobre su centro según dónde se pare el personaje (usa su base de movimiento) y vuelve a nivelarse al bajarse; `AnguloMaximo` (20°), `Rapidez`. **Vuelco:** si el personaje se queda en una esquina (`ZonaEsquina` 0,6 del semilargo) sigue bajando a `VelocidadVuelco` (10°/s) hasta `AnguloVuelco` (34°), deja de frenarlo `TiempoVolcada` (1 s) para que caiga y luego se nivela. No subir `AnguloVuelco` de ~34°: hacia 36° el personaje pierde el suelo solo y el vuelco no se completa. En `lvl2`: `N2_Plataforma_Balancin` (malla `SM_Plat05_Cinta`).
+
 ## Puntaje y dificultad (05-11-2026)
 Ver `Source/AI_Unreal_Test/QuibarPuntaje.h`: bono = segundos ganados sobre el tiempo de referencia (límite de Normal), total = (objetos + bono) × (Fácil 1 / Normal 1,25 / Difícil 1,5); tabla top 5 por nivel ordenada por puntos (`UQuibarSaveGame`, slot `Quibar_Records_v2`).
 
