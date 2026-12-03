@@ -2,5 +2,13 @@
 
 #include "AI_Unreal_Test.h"
 #include "Modules/ModuleManager.h"
+#include "QuibarMandos.h"
 
-IMPLEMENT_PRIMARY_GAME_MODULE( FDefaultGameModuleImpl, AI_Unreal_Test, "AI_Unreal_Test" );
+class FAI_Unreal_TestModule : public FDefaultGameModuleImpl
+{
+public:
+	virtual void StartupModule() override { QuibarMandos::Registrar(); }
+	virtual void ShutdownModule() override { QuibarMandos::Quitar(); }
+};
+
+IMPLEMENT_PRIMARY_GAME_MODULE( FAI_Unreal_TestModule, AI_Unreal_Test, "AI_Unreal_Test" );

@@ -89,6 +89,19 @@ Hijo de `BP_ThirdPersonCharacter_C`. Variables: `Ruta` (ref a `BP_RutaQuibar`), 
 En el EventGraph del runner, `Started` de `IA_Izquierda/Derecha` llama `CambiarCarril(-1/+1)` (**un toque = un carril**).
 Para el kiosco táctil falta un control de **un solo botón**/gesto (ver pendientes).
 
+### Tipos de mando (03-12-2026)
+
+Todos entregan las mismas teclas `Gamepad_*`; el juego no distingue el modelo.
+
+| Mando | Quién lo lee | Requisito en el PC |
+|---|---|---|
+| Xbox y compatibles XInput | Unreal | Ninguno |
+| PS4, PS5, Switch y genéricos reconocidos | `QuibarMandos` (C++, SDL3) | Ninguno (`SDL3.dll` va con el juego) |
+| PS3 original | Unreal | DsHidMini instalado (modo XInput) |
+
+Un genérico que SDL3 no reconozca queda anotado en el log (`LogQuibarMandos`) y no se usa.
+Sin vibración en los mandos leídos por SDL3. Prueba automática: `Quibar.Mandos.Traduccion`.
+
 ## Cámara
 
 - Pitch del control: **-30°**, yaw -90° → `BP_QuibarPlayerController.ConfigurarEntrada` (`MakeRotator`, pin Pitch).

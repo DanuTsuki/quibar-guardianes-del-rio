@@ -83,7 +83,7 @@ Definición completa de cada pieza: [Content/Quibar/README.md](Content/Quibar/RE
 | Puzzles (obsoleto) | `BP_CompuertaPuzzle`, `WBP_Puzzle_Timing`; `Runner.PausarPuzzle/ReanudarPuzzle` |
 | Timer, ranking, audio, dificultad | `AC_Temporizador`, `AC_Ranking`/`SG_Ranking`, `BFL_Audio`, `DT_Dificultad` ⬜ |
 | HUD / menús | `WBP_HUD` (`ActualizarHUD` datos; ✅ `AnimarHUD`/`AnimarProgreso` animación), `WBP_Menu` (✅ intro animada, `IniciarCuenta` → cuenta 3-2-1-¡YA! → `Comenzar`; `AnimarMenu`/`Entrada`) |
-| Entrada | `IMC_Quibar`, `IA_*` |
+| Entrada | `IMC_Quibar`, `IA_*`; mandos no XInput (PS4/PS5/otros): `QuibarMandos` (C++, SDL3 en `Source/ThirdParty/SDL3Quibar`), ver docs/02 |
 
 ## Cómo modificar lo más habitual
 
