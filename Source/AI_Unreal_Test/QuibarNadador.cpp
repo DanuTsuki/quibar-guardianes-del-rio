@@ -129,6 +129,11 @@ void AQuibarNadador::BeginPlay()
 	Mov->SetPlaneConstraintOrigin(GetActorLocation());
 	Brazo->SetWorldRotation(FRotator(0.f, -90.f, 0.f));
 	PuntoReaparicion = GetActorLocation();
+	{
+		TArray<AActor*> Marcadas;
+		UGameplayStatics::GetAllActorsWithTag(this, TagPlataforma, Marcadas);
+		bHayPlataformasMarcadas = Marcadas.Num() > 0;
+	}
 	// Si el nivel tiene límites de cámara, el brazo deja de seguir al personaje en X y se coloca en Tick dentro de ellos.
 	LimitesCamara = Cast<AQuibarLimitesCamara>(UGameplayStatics::GetActorOfClass(this, AQuibarLimitesCamara::StaticClass()));
 	LargoBrazoObjetivo = Brazo->TargetArmLength;
@@ -279,7 +284,7 @@ void AQuibarNadador::Tick(float DeltaTime)
 			if (bAbajo)
 			{
 				TiempoApoyo += DeltaTime;
-				if (Pos.Z > AlturaSueloCaida)
+				if (bHayPlataformasMarcadas ? PisaPlataforma() : Pos.Z > AlturaSueloCaida)
 				{
 					if (TiempoApoyo >= TiempoApoyoMinimo)
 					{
@@ -532,6 +537,13 @@ void AQuibarNadador::Picar(const FVector& Desde)
 	{
 		Partida->QuitarVida();
 	}
+}
+
+bool AQuibarNadador::PisaPlataforma() const
+{
+	const UPrimitiveComponent* Base = GetCharacterMovement()->GetMovementBase();
+	const AActor* Dueno = Base ? Base->GetOwner() : nullptr;
+	return Dueno && Dueno->ActorHasTag(TagPlataforma);
 }
 
 void AQuibarNadador::GuardarApoyo()

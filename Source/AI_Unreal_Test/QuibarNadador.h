@@ -149,6 +149,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Tierra|Caida")
 	float AlturaSueloCaida = -1650.f;
 
+	/**
+	 * Etiqueta de las plataformas de la sala seca. Si el nivel tiene actores con ella, solo esas cuentan como apoyo: tocar el piso,
+	 * un generador o cualquier otra cosa tras haber pisado una plataforma = caída (quita 1 vida y vuelve a la última plataforma).
+	 * Sin actores marcados se usa la regla antigua por altura (`AlturaSueloCaida`).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Tierra|Caida")
+	FName TagPlataforma = TEXT("PlataformaSala");
+
 	/** Segundos que queda tirado de cara contra el suelo antes de volver a la última plataforma. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Tierra|Caida", meta = (ClampMin = "0.5"))
 	float DuracionCaida = 2.2f;
@@ -375,6 +383,10 @@ private:
 	// Caída al suelo (ver IniciarCaida)
 	void TerminarCaida();
 	void GuardarApoyo();
+	/** True si lo que pisa es una plataforma de la sala (actor con la etiqueta `TagPlataforma`). */
+	bool PisaPlataforma() const;
+	/** El nivel marca sus plataformas con `TagPlataforma`: entonces solo ellas cuentan como apoyo (el piso, los generadores y lo demás = caída). */
+	bool bHayPlataformasMarcadas = false;
 	bool bCaido = false;
 	float TCaido = 0.f;
 	float TumbadoCaida = 0.f;	// 0 = de pie, 1 = tirado de cara al suelo
