@@ -75,6 +75,7 @@ Definición completa de cada pieza: [Content/Quibar/README.md](Content/Quibar/RE
 | Cámara / caída | `BP_QuibarRunner.ConfigurarCamara` → destino `AC_Camara` ⬜ |
 | Tropiezo / vidas / fin de partida | `BP_QuibarRunner`: ✅ `Tropezar` (sin empuje) → `RegistrarChoque` → `QuitarVida`; Tick → `ActualizarPartida(Dt)` → `Agotarse` → `ReiniciarNivel` (6 s). Destino modular: `AC_Tropiezo`, `AC_Vidas` ⬜ |
 | Caída al vacío (nivel 1) | `AQuibarGuardianCaida` (C++, actor `QuibarGuardianCaida_0` en `lvl1`): detecta caída real o estar bajo/fuera del camino (línea de `QuibarParedesCorredor_0`, que además son las paredes invisibles), quita 1 vida, reaparece en punto firme del historial (retrocede más si reincide) y reutiliza `Runner.Caer`/`Reaparecer` (rama `Z<PosSegura−100` de `RevisarCaida` desconectada) |
+| Caída en la sala del nivel 2 | `AQuibarNadador` (`PisaPlataforma`, `IniciarCaida`): solo los actores con etiqueta `PlataformaSala` son apoyo; tocar otra cosa = −1 vida y vuelve a la última plataforma. Plataforma nueva en la sala → ponerle la etiqueta |
 | Recorrido / splines | `BP_RutaQuibar` |
 | Piñas (ya reemplazan las gotas), basura, corazón, reloj | `BP_Recolectable` (hoy piña), ✅ `BP_Basura` → `AgregarBasura`; corazón/reloj ⬜; futura base `BP_RecolectableBase` ⬜ |
 | Nivel 3 (mapa v5 "Bosque Estrellado" 25-11-2026: `/Game/Nivel3_v5`, `SourceArt/glb2nivel3_v5.py`; plataformas que se rompen/móviles, tronco rodante, faroles) | `/Game/lvl3`, `AQuibarPlataformaQuebradiza`, `AQuibarTroncoRodante`, `AQuibarPlataformaMovil`, `AQuibarPersonajeLibre`, `AQuibarParedesCorredor`; ver `Content/Quibar/README.md` (Nivel 3) y bitácora 11-11-2026 |
@@ -83,6 +84,7 @@ Definición completa de cada pieza: [Content/Quibar/README.md](Content/Quibar/RE
 | Puzzles (obsoleto) | `BP_CompuertaPuzzle`, `WBP_Puzzle_Timing`; `Runner.PausarPuzzle/ReanudarPuzzle` |
 | Timer, ranking, audio, dificultad | `AC_Temporizador`, `AC_Ranking`/`SG_Ranking`, `BFL_Audio`, `DT_Dificultad` ⬜ |
 | HUD / menús | `WBP_HUD` (`ActualizarHUD` datos; ✅ `AnimarHUD`/`AnimarProgreso` animación), `WBP_Menu` (✅ intro animada, `IniciarCuenta` → cuenta 3-2-1-¡YA! → `Comenzar`; `AnimarMenu`/`Entrada`) |
+| Glifos por mando | `QuibarDispositivo` + `UQuibarGlifoWidget` (teclado/Xbox/PlayStation) |
 | Entrada | `IMC_Quibar`, `IA_*`; mandos no XInput (PS4/PS5/otros): `QuibarMandos` (C++, SDL3 en `Source/ThirdParty/SDL3Quibar`), ver docs/02 |
 
 ## Cómo modificar lo más habitual
