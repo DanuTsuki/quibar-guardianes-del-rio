@@ -187,7 +187,29 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Quibar|Control")
 	bool EstaControlBloqueado() const { return bControlBloqueado; }
 
+	/**
+	 * Aplastado por el tronco: como `Caer` (pierde vidas y reaparece en `Destino`), pero Quíbar queda achatado en el sitio
+	 * (animación congelada) durante `TiempoAplastado` s mientras el tronco le pasa por encima, y al reaparecer recupera su forma
+	 * con un rebote elástico.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Quibar|Caida")
+	void Aplastar(FVector Destino, float Guinada);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Caida", meta = (ClampMin = "0.3"))
+	float TiempoAplastado = 1.7f;
+
+	/** Escala relativa de la malla aplastada (X, Y se ensanchan; Z se achata). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Caida")
+	FVector EscalaAplastado = FVector(1.45f, 1.45f, 0.18f);
+
 private:
+	// Aplastado por el tronco
+	void AnimarAplastado(float DeltaTime);
+	FVector EscalaMallaBase = FVector::OneVector;
+	bool bAplastado = false;
+	float RelojAplastado = 0.f;
+	float RelojRecuperar = 10.f;	// > duración = sin animación de recuperación en curso
+
 	FVector PuntoReaparicion = FVector::ZeroVector;
 	FRotator RotacionReaparicion = FRotator::ZeroRotator;
 	bool bSaltoPulsado = false;

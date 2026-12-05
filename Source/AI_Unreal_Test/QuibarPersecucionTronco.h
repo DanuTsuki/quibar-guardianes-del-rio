@@ -98,8 +98,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Cine")
 	float AlturaCine = 450.f;
 
+	/** Tras aplastar al jugador el tronco sigue rodando (pasa por encima) estos segundos y luego se encoge hasta desaparecer. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Tronco", meta = (ClampMin = "0"))
+	float TiempoArrollar = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|Tronco", meta = (ClampMin = "0.05"))
+	float TiempoEncoger = 0.45f;
+
 private:
-	enum class EFase : uint8 { Espera, Cayendo, Persiguiendo, CineCorrer, CineSalto, Despenando, Terminado };
+	enum class EFase : uint8 { Espera, Cayendo, Persiguiendo, CineCorrer, CineSalto, Despenando, Arrollando, Terminado };
 	EFase Fase = EFase::Espera;
 	bool bCineActiva = false;
 

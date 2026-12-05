@@ -94,6 +94,7 @@ AQuibarPersonajeLibre::AQuibarPersonajeLibre()
 void AQuibarPersonajeLibre::BeginPlay()
 {
 	Super::BeginPlay();
+	EscalaMallaBase = GetMesh()->GetRelativeScale3D();
 	PuntoReaparicion = GetActorLocation();
 	RotacionReaparicion = GetActorRotation();
 	Brazo->TargetArmLength = DistanciaCamara;
@@ -235,6 +236,7 @@ void AQuibarPersonajeLibre::Tick(float DeltaTime)
 	{
 		ActualizarCamara(DeltaTime);	// durante la caída la cámara queda quieta
 	}
+	AnimarAplastado(DeltaTime);
 
 	const APlayerController* PC = Cast<APlayerController>(GetController());
 	// DEBUG: la tecla C teletransporta casi al final (por delante de la zona del final), para probar el nido y la Loica.
@@ -413,6 +415,53 @@ void AQuibarPersonajeLibre::Caer(bool bUsarDestino, FVector Destino, float Guina
 	GetWorldTimerManager().SetTimer(TimerCaida, this, &AQuibarPersonajeLibre::TerminarCaida, TiempoCaida, false);
 }
 
+void AQuibarPersonajeLibre::Aplastar(FVector Destino, float Guinada)
+{
+	if (bCayendo)
+	{
+		return;
+	}
+	const float TiempoNormal = TiempoCaida;
+	TiempoCaida = TiempoAplastado;
+	Caer(true, Destino, Guinada);
+	TiempoCaida = TiempoNormal;
+	if (!bCayendo)
+	{
+		return;	// Caer se ignoró (partida terminada o en la meta)
+	}
+	GetCharacterMovement()->StopMovementImmediately();
+	GetMesh()->bPauseAnims = true;	// queda congelado en la pose del momento del golpe
+	bAplastado = true;
+	RelojAplastado = 0.f;
+	RelojRecuperar = 10.f;
+}
+
+void AQuibarPersonajeLibre::AnimarAplastado(float DeltaTime)
+{
+	static constexpr float DuracionAchatar = 0.08f;
+	static constexpr float DuracionRecuperar = 0.45f;
+	if (bAplastado)
+	{
+		RelojAplastado += DeltaTime;
+		const float A = FMath::Clamp(RelojAplastado / DuracionAchatar, 0.f, 1.f);
+		GetMesh()->SetRelativeScale3D(EscalaMallaBase * FMath::Lerp(FVector::OneVector, EscalaAplastado, A));
+		return;
+	}
+	if (RelojRecuperar >= DuracionRecuperar)
+	{
+		return;
+	}
+	RelojRecuperar += DeltaTime;
+	const float T = FMath::Clamp(RelojRecuperar / DuracionRecuperar, 0.f, 1.f);
+	const float E = 1.f - FMath::Cube(1.f - T);
+	const float Rebote = FMath::Sin(T * PI) * 0.22f;	// se estira un poco al pasar por la forma normal
+	const FVector Escala(
+		FMath::Lerp(EscalaAplastado.X, 1.f, E) - Rebote * 0.5f,
+		FMath::Lerp(EscalaAplastado.Y, 1.f, E) - Rebote * 0.5f,
+		FMath::Lerp(EscalaAplastado.Z, 1.f, E) + Rebote);
+	GetMesh()->SetRelativeScale3D(EscalaMallaBase * (T >= 1.f ? FVector::OneVector : Escala));
+}
+
 void AQuibarPersonajeLibre::Tropezar()
 {
 	UObject* GI = UGameplayStatics::GetGameInstance(this);
@@ -482,6 +531,12 @@ void AQuibarPersonajeLibre::TerminarCaida()
 	}
 	UltimaCaida = Ahora;
 	bCayendo = false;
+	if (bAplastado)
+	{
+		bAplastado = false;
+		RelojRecuperar = 0.f;	// AnimarAplastado devuelve la forma con un rebote
+		GetMesh()->bPauseAnims = false;
+	}
 	GetCharacterMovement()->StopMovementImmediately();
 	SetActorLocationAndRotation(Punto, FRotator(0.f, Yaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
 	UltimoSueloZ = Punto.Z;

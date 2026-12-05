@@ -171,6 +171,7 @@ void AQuibarPersecucionTronco::Reiniciar()
 	bSaltado = false;
 	Reloj = 0.f;
 	Malla->SetVisibility(false);
+	Malla->SetRelativeScale3D(EscalaMalla);
 }
 
 void AQuibarPersecucionTronco::PonerTronco(float S, float ZExtra)
@@ -241,7 +242,7 @@ void AQuibarPersecucionTronco::Tick(float DeltaTime)
 	AQuibarPersonajeLibre* J = Jugador();
 
 	// Si el jugador cae al vacío (otra caída) a mitad de persecución, se cancela y vuelve a su sitio.
-	if (J && J->EstaCayendo() && Fase != EFase::Espera && Fase != EFase::Terminado && Fase != EFase::Despenando)
+	if (J && J->EstaCayendo() && Fase != EFase::Espera && Fase != EFase::Terminado && Fase != EFase::Despenando && Fase != EFase::Arrollando)
 	{
 		Cancelar(J);
 		return;
@@ -307,8 +308,10 @@ void AQuibarPersecucionTronco::Tick(float DeltaTime)
 			// aplasta al jugador si lo alcanza
 			if (J && SJ - SLog < Radio + 40.f && SJ - SLog > -Radio)
 			{
-				J->Caer(true, DestinoAplastado, -90.f);
-				Cancelar(J);
+				// Lo aplasta: Quíbar queda achatado y el tronco le pasa por encima antes de irse (antes desaparecía en el acto).
+				J->Aplastar(DestinoAplastado, -90.f);
+				Fase = EFase::Arrollando;
+				Reloj = 0.f;
 				break;
 			}
 			// empieza la cinemática del salto
@@ -405,9 +408,48 @@ void AQuibarPersecucionTronco::Tick(float DeltaTime)
 			Malla->SetVisibility(false);
 			if (!bCineActiva)
 			{
+				if (J)
+				{
+					J->PonerCamaraAtras(false);	// venía de aplastar al jugador
+				}
 				Fase = EFase::Terminado;
 				Reloj = 0.f;
 			}
+		}
+		break;
+	}
+	case EFase::Arrollando:
+	{
+		// Sigue rodando, frenando poco a poco, y al final se encoge hasta desaparecer.
+		Velocidad = FMath::Max(Velocidad - 500.f * DeltaTime, 350.f);
+		SLog += Velocidad * DeltaTime;
+		AnguloRodar += SignoRodar * FMath::RadiansToDegrees(Velocidad * DeltaTime / Radio);
+		if (bHayHueco && SLog >= SBorde)
+		{
+			// llegó al hueco: se despeña como en la cinemática
+			FVector P, T;
+			PuntoEn(SBorde, P, T);
+			PosDespenar = Malla->GetComponentLocation();
+			ZInicioDespenar = PosDespenar.Z;
+			VelDespenar = T * Velocidad;
+			ZVertical = 0.f;
+			Fase = EFase::Despenando;
+			Reloj = 0.f;
+			break;
+		}
+		PonerTronco(SLog, 0.f);
+		const float Encoger = FMath::Clamp((Reloj - TiempoArrollar) / TiempoEncoger, 0.f, 1.f);
+		Malla->SetRelativeScale3D(EscalaMalla * FMath::Max(1.f - FMath::InterpEaseIn(0.f, 1.f, Encoger, 2.f), 0.01f));
+		if (Encoger >= 1.f)
+		{
+			Malla->SetVisibility(false);
+			Malla->SetRelativeScale3D(EscalaMalla);
+			if (J)
+			{
+				J->PonerCamaraAtras(false);
+			}
+			Fase = EFase::Terminado;
+			Reloj = 0.f;
 		}
 		break;
 	}
