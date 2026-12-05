@@ -1,0 +1,7 @@
+Reconstruí el fondo de la sala central desde cero a partir de las tres capturas de `referencia/`. Entregué cuatro capas PNG de **4096 × 1902 px** en [capas/](/C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v8/capas), del muro lejano al marco estructural cercano. Verifiqué que el muro es RGB opaco y que las otras tres capas tienen alfa binario 0/255.
+
+- [Vista con las capas superpuestas](/C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v8/vista_capas_v8.png)
+- [Vista con desplazamiento de paralaje](/C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v8/vista_paralaje_v8.png)
+- [NOTAS_v8.md](/C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v8/NOTAS_v8.md)
+
+Las notas incluyen las distancias iniciales sugeridas y los ajustes de montaje para los bordes y los halos de las lámparas. La comprobación se hizo en 2D y queda pendiente probar el resultado con la cámara del juego.

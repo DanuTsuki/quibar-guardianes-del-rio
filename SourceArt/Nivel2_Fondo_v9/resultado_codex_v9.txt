@@ -1,0 +1,6 @@
+Rehice las tuberías del fondo v9 y resolví los 12 puntos marcados. Revisé la vista armada y la de paralaje, y comprobé que ningún extremo de tubo queda en el aire. Los tres generadores quedaron conectados a presión, refrigeración, electricidad y drenaje.
+
+- [Cuatro capas de 4096 × 1902 px](C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v9/capas)
+- [Vista armada](C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v9/capas/vista_capas_v9.png) y [vista de paralaje](C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v9/capas/vista_paralaje_v9.png)
+- [Esquema de circuitos con flechas de flujo](C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v9/capas/esquema_circuitos_v9.png)
+- [Notas con la resolución de los 12 puntos](C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v9/capas/NOTAS_v9.md)

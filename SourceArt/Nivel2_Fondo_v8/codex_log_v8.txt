@@ -1,0 +1,900 @@
+Reading additional input from stdin...
+OpenAI Codex v0.169.0
+--------
+workdir: C:\proyectos\quibar-guardianes-del-rio\SourceArt\Nivel2_Fondo_v8
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a247f1-2f20-7a63-8179-d94903819e7b
+--------
+user
+Lee ENCARGO_CODEX_v8.md en esta carpeta y cúmplelo completo: genera las capas PNG en capas/, las vistas de comprobación y NOTAS_v8.md. Se reinicia el trabajo: no uses nada de carpetas anteriores. Trabaja solo dentro de esta carpeta.
+codex
+Voy a leer el encargo y revisar las referencias de esta carpeta. Usaré la habilidad de generación de imágenes para preparar las capas y comprobar cómo se ensamblan.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -LiteralPath ENCARGO_CODEX_v8.md -Raw -Encoding UTF8; rg --files --hidden -g '"'!**/.git/**'"'" in C:\proyectos\quibar-guardianes-del-rio\SourceArt\Nivel2_Fondo_v8
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -LiteralPath 'C:/Users/Eskdr/.codex/skills/.system/imagegen/SKILL.md' -Raw" in C:\proyectos\quibar-guardianes-del-rio\SourceArt\Nivel2_Fondo_v8
+ succeeded in 822ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural â€” candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup â€” product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup â€” app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram â€” diagrams/infographics with structured layout and text.
+- scientific-educational â€” classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing â€” campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual â€” slide, chart, workflow, and data-heavy business visuals.
+- logo-brand â€” logo/mark exploration, vector-friendly.
+- illustration-story â€” comics, childrenâ€™s book art, narrative scenes.
+- stylized-concept â€” style-driven concept art, 3D/stylized renders.
+- historical-scene â€” period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization â€” translate/replace in-image text, preserve layout.
+- identity-preserve â€” try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit â€” remove/replace a specific element (including interior swaps).
+- lighting-weather â€” time-of-day/season/atmosphere changes only.
+- background-extraction â€” transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer â€” apply reference style while changing subject/scene.
+- compositing â€” multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render â€” drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+
+ succeeded in 921ms:
+# Encargo v8: más profundidad en la sala central del nivel 2 (se reinicia el trabajo)
+
+**Se reinicia el progreso.** No usar ni continuar nada de las versiones anteriores (`Nivel2_Fondo_v4/`, v5, v6, v7): partir de cero
+desde cómo se ve **hoy** el nivel 2 en el juego.
+
+## Qué se pide (solo esto)
+Tomar como ejemplo **la parte del centro del nivel 2 tal como está ahora**: la sala de máquinas seca dentro de la central
+hidroeléctrica (ver `referencia/`). **Darle más profundidad con más capas.** Nada más: no rediseñar la sala, no cambiar su estilo,
+sus colores ni su distribución; la sala debe seguir reconociéndose como la misma.
+
+Hoy el fondo de la sala es prácticamente **un solo muro plano** (muro gris con columnas, lámparas cálidas, tuberías roja/amarilla/azul,
+una tubería verde grande en diagonal, carteles de peligro, y generadores amarillos abajo). Se ve como un decorado pegado. La idea es que
+detrás y entre esos elementos haya **varios planos a distintas distancias** para que, con el paralaje de la cámara lateral, la sala se
+sienta honda: por ejemplo el muro del fondo más lejos y más brumoso, planos intermedios de columnas, vigas, tuberías y maquinaria, y un
+plano más cercano de estructura (pilares, vigas, tuberías) delante del muro pero detrás de donde juega Quíbar.
+
+Si es necesario, **separar por capas** (lo normal es que sí): cada capa un PNG aparte, de la más lejana a la más cercana.
+
+## Referencias (`referencia/`)
+- `sala_central_completa.png`: la sala entera vista de lado (cámara del juego en +Y mirando a −Y; el avance va hacia la derecha).
+  Los marcos rojos y verdes son ayudas del editor, no son arte. El tubo verde de la izquierda es la entrada; el rojo de la derecha, la salida.
+- `sala_central_cerca.png`: cómo se ve en pantalla, más cerca.
+- `sala_central_tubo_entrada.png`: detalle de la entrada (tubo verde) y la primera plataforma.
+
+**Importante:** las plataformas celestes/amarillas con barandas, los ascensores, las pasarelas eléctricas, los tubos de entrada y
+salida y el piso son **objetos del juego en 3D**: **no** se dibujan en las capas. Las capas son solo el fondo que va detrás.
+
+## Formato de entrega (`capas/`)
+- Proporción de la sala: 8400 cm de ancho × 3900 cm de alto → entregar a **4096 × 1902 px** (misma proporción).
+  Borde inferior de la imagen = piso de la sala; borde superior = techo.
+- Capas sugeridas (ajustar el número si hace falta, 3 a 5):
+  | Archivo | Modo | Contenido |
+  |---|---|---|
+  | `capa0_fondo.png` | RGB, opaca | El plano más lejano: muro del fondo / sala de máquinas lejana, con bruma azulada y poco contraste. |
+  | `capa1_media_lejana.png` | RGBA, alfa 0/255 | Columnas, vigas, tuberías y maquinaria a media distancia. |
+  | `capa2_media.png` | RGBA, alfa 0/255 | Elementos del muro actual (lámparas, tuberías de colores, tubería verde diagonal, carteles) en su plano. |
+  | `capa3_cercana.png` | RGBA, alfa 0/255 | Estructura más cercana (pilares, vigas, tuberías) que enmarca, sin tapar la zona de juego. |
+- La zona donde juega Quíbar (todas las plataformas de la referencia, aprox. del 15 % al 90 % de la altura) debe quedar con **bajo
+  contraste** en las capas cercanas: los elementos fuertes van en los bordes, arriba o detrás.
+- Además, una vista de comprobación `vista_capas_v8.png` con todas las capas superpuestas, y otra `vista_paralaje_v8.png` con las capas
+  desplazadas como al mover la cámara (para ver la profundidad).
+
+## Estilo
+El mismo del juego: caras planas facetadas low-poly, sin contornos negros, sin ruido ni textura de pintura, colores como la referencia
+(muro gris cálido, lámparas ámbar, tuberías roja/amarilla/azul, verde petróleo, generadores amarillos). Más lejos = más azulado,
+más claro y menos contraste. Sin texto, sin personas, sin peces.
+
+## Notas
+Escribir en `NOTAS_v8.md` qué capa es cuál, a qué distancia relativa conviene ponerla y cualquier advertencia.
+
+resultado_codex_v8.txt
+referencia\sala_central_tubo_entrada.png
+referencia\sala_central_completa.png
+referencia\sala_central_cerca.png
+ENCARGO_CODEX_v8.md
+codex_log_v8.txt
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p=Get-Location; while ($p) { $f=Join-Path $p '"'AGENTS.md'; if (Test-Path -LiteralPath "'$f) {Get-Content -LiteralPath $f -Raw -Encoding UTF8}; $p=(Get-Item -LiteralPath $p).Parent }' in C:\proyectos\quibar-guardianes-del-rio\SourceArt\Nivel2_Fondo_v8
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'python -c "import PIL; print(PIL.__version__)"; Get-ChildItem -Force | Select-Object Name,Length,Mode; Get-ChildItem -LiteralPath referencia | Select-Object Name,Length' in C:\proyectos\quibar-guardianes-del-rio\SourceArt\Nivel2_Fondo_v8
+ succeeded in 1764ms:
+11.0.0
+
+Name                          Length Mode  
+----                          ------ ----  
+referencia                           d-----
+codex_log_v8.txt              770    -a----
+ENCARGO_CODEX_v8.md           3948   -a----
+resultado_codex_v8.txt        0      -a----
+sala_central_cerca.png        393064       
+sala_central_completa.png     409973       
+sala_central_tubo_entrada.png 470075       
+
+
+
+ succeeded in 1873ms:
+Get-Item : No se encuentra la ruta de acceso 'SourceArt' porque no existe.
+En línea: 2 Carácter: 146
++ ... ralPath $f -Raw -Encoding UTF8}; $p=(Get-Item -LiteralPath $p).Parent ...
++                                          ~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (SourceArt:String) [Get-Item], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+ 
+
+codex
+El plano general fija la posición de las lámparas, las tuberías y los tres generadores. Tras leer el encargo, opté por dibujar la geometría facetada por capas para conservar esas posiciones y controlar el alfa binario con precisión.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$dir=(Get-Location).Path; while ($dir) { $file=Join-Path $dir '"'AGENTS.md'; if (Test-Path -LiteralPath "'$file) {Get-Content -LiteralPath $file -Raw -Encoding UTF8}; $dir=Split-Path -Path $dir -Parent }' in C:\proyectos\quibar-guardianes-del-rio\SourceArt\Nivel2_Fondo_v8
+ succeeded in 1110ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+from math import cos, sin, pi, hypot
+from random import Random
+from PIL import Image, ImageDraw, ImageFilter
+
+W, H = 4096, 1902
+SX, SY = W / 1200, H / 557
+ROOT = Path(__file__).resolve().parent
+LAYERS = ROOT / 'capas'
+LAYERS.mkdir(exist_ok=True)
+rng = Random(811)
+
+def tint(color, delta):
+    return tuple(max(0, min(255, n + delta)) for n in color[:3])
+
+def xy(points):
+    return [(round(x * SX), round(y * SY)) for x, y in points]
+
+def poly(d, points, color):
+    d.polygon(xy(points), fill=color)
+
+def box(d, x, y, w, h, color):
+    d.rectangle(xy([(x, y), (x + w, y + h)]), fill=color)
+
+def ellipse(d, x, y, rx, ry, color):
+    d.ellipse(xy([(x - rx, y - ry), (x + rx, y + ry)]), fill=color)
+
+def stroke(d, points, width, color):
+    d.line(xy(points), fill=color, width=max(1, round(SX * width)))
+
+def plane():
+    image = Image.new('RGBA', (W, H))
+    return image, ImageDraw.Draw(image)
+
+def facets(d, x, y, w, h, base, bias=0):
+    shift = rng.choice((-5, -3, -1, 0, 2, 4))
+    local = tint(base, shift + bias)
+    box(d, x, y, w, h, local)
+    high = rng.uniform(.58, .94)
+    low = rng.uniform(.14, .49)
+    poly(d, [(x, y + h * high), (x + w, y + h * low),
+             (x + w, y + h), (x, y + h)], tint(local, -3))
+    stroke(d, [(x + 1, y + h - 1), (x + 1, y + 1),
+               (x + w, y + 1)], .7, tint(local, 5))
+
+def girder(d, x, y, w, h, c, depth=5):
+    box(d, x, y, w, h, c)
+    poly(d, [(x, y), (x + 6, y - depth), (x + w + 6, y - depth),
+             (x + w, y)], tint(c, 12))
+    poly(d, [(x, y + h), (x + w, y + h), (x + w + 6, y + h + depth),
+             (x + 5, y + h + depth)], tint(c, -15))
+
+def column(d, x, y, w, h, c, flank=7):
+    poly(d, [(x, y), (x + w, y), (x + w, y + h),
+             (x, y + h)], c)
+    poly(d, [(x + w, y), (x + w + flank, y + 3),
+             (x + w + flank, y + h), (x + w, y + h)], tint(c, -18))
+    poly(d, [(x, y + h * .64), (x + w, y + h * .45),
+             (x + w, y + h), (x, y + h)], tint(c, -4))
+    box(d, x, y, 1.3, h, tint(c, 8))
+
+def tube(d, points, radius, c, seams=(), flange=1.21, metal=None):
+    (x, y), (z, q) = points
+    length = hypot(z - x, q - y)
+    u, v = (z - x) / length, (q - y) / length
+    def pt(t, k):
+        return x + t * u - k * v, y + t * v + k * u
+    def span(a, b, r, color):
+        for lo, hi, value in ((-1, -.57, 12), (-.57, .17, 5),
+                              (.17, .66, -11), (.66, 1, -24)):
+            poly(d, [pt(a, r * lo), pt(b, r * lo), pt(b, r * hi),
+                     pt(a, r * hi)], tint(color, value))
+    span(0, length, radius, c)
+    for fraction, thick in seams:
+        t = length * fraction
+        sleeve = metal if metal is not None else tint(c, -14)
+        span(t - thick / 2, t + thick / 2, radius * flange, sleeve)
+        poly(d, [pt(t + thick / 2 - 1.4, -radius * flange),
+                 pt(t + thick / 2 + .8, -radius * flange * .9),
+                 pt(t + thick / 2 + .8, radius * flange * .9),
+                 pt(t + thick / 2 - 1.4, radius * flange)],
+             tint(sleeve, -22))
+
+lamps = [(x, y) for y, row in
+         [(44, (58, 220, 383, 545, 707, 870, 1032)),
+          (183, (59, 221, 383, 545, 708, 870, 1033, 1187)),
+          (326, (23, 181, 350, 515, 681, 848, 1014, 1174))]
+         for x in row]
+
+# Rear concrete, with recessed service bays and atmospheric light.
+back = Image.new('RGB', (W, H), (111, 119, 120))
+d = ImageDraw.Draw(back)
+stops = [-21, 45, 132, 221, 305, 395, 480, 569, 657, 743, 827, 914, 1000, 1089, 1171, 1255]
+rows = [-14, 53, 122, 190, 260, 332, 407, 482, 559]
+for row, (y, next_y) in enumerate(zip(rows, rows[1:])):
+    for i, (x, next_x) in enumerate(zip(stops, stops[1:])):
+        c = [(117, 124, 125), (115, 122, 123), (112, 119, 121),
+             (113, 121, 123), (108, 117, 120), (108, 116, 119),
+             (105, 114, 117), (104, 114, 118)][row]
+        facets(d, x + 1.3, y + 1.6, next_x - x - 2.8, next_y - y - 3.2, c)
+        stroke(d, [(x, y + 3), (x, next_y)], 1.6, tint(c, -14))
+        stroke(d, [(x, next_y - 1.5), (next_x, next_y - 1.5)], 1.5, tint(c, -13))
+
+for x, w in [(80, 107), (329, 103), (571, 109), (813, 103), (1058, 98)]:
+    for y in (66, 421):
+        frame = (108, 118, 120)
+        box(d, x, y, w, 24, frame)
+        box(d, x + 4, y + 3, w - 8, 17, (101, 112, 115))
+        poly(d, [(x + 4, y + 20), (x + w - 4, y + 20),
+                 (x + w - 1, y + 23), (x + 1, y + 23)], (117, 126, 127))
+        for k in (7, 11, 15):
+            box(d, x + 9, y + k, w - 18, 1.15, (106, 117, 120))
+for y in (112, 246, 394, 539):
+    girder(d, -6, y, 1212, 7, (117, 124, 125), 2.8)
+    stroke(d, [(-2, y + 11), (1202, y + 11)], 2, (104, 115, 118))
+for x, width in [(52, 22), (298, 21), (538, 23), (782, 22), (1026, 22)]:
+    column(d, x, 0, width, 557, (122, 128, 128), 6)
+    for y in (106, 239, 387, 534):
+        box(d, x - 3, y, width + 11, 5, (126, 130, 129))
+box(d, -5, 546, 1210, 11, (102, 111, 114))
+haze = Image.new('L', (600, 279))
+hd = ImageDraw.Draw(haze)
+hd.ellipse((-180, -150, 645, 430), fill=74)
+hd.ellipse((40, -109, 526, 302), fill=102)
+haze = haze.filter(ImageFilter.GaussianBlur(55)).resize((W, H), Image.Resampling.BILINEAR)
+back = Image.composite(Image.new('RGB', (W, H), (133, 151, 159)), back, haze)
+light = Image.new('L', (1200, 557))
+ld = ImageDraw.Draw(light)
+for x, y in lamps:
+    ld.ellipse((x - 36, y - 24, x + 36, y + 32), fill=77)
+    ld.ellipse((x - 18, y - 12, x + 18, y + 23), fill=151)
+    ld.ellipse((x - 9, y - 6, x + 9, y + 16), fill=216)
+light = light.filter(ImageFilter.GaussianBlur(12)).resize((W, H), Image.Resampling.BILINEAR)
+back = Image.composite(Image.new('RGB', (W, H), (240, 187, 108)), back, light)
+
+# Intermediate structure and background machine housings.
+midfar, d = plane()
+for y, h, c in [(13, 14, (126, 125, 117)), (218, 15, (119, 119, 112)),
+                (395, 12, (111, 114, 110))]:
+    girder(d, -10, y, 1210, h, c, 4)
+    for x in (18, 164, 325, 487, 650, 813, 974, 1135):
+        box(d, x, y + 1.5, 8, h - 3, tint(c, -10))
+        ellipse(d, x + 3, y + h / 2, 1.3, 1.3, tint(c, 13))
+for i, x in enumerate([94, 292, 478, 674, 871, 1068]):
+    col = [(132, 130, 120), (135, 132, 122), (125, 127, 121),
+           (135, 132, 122), (128, 127, 120), (134, 131, 121)][i]
+    column(d, x, 18, 18, 539, col, 8)
+    for y in (213, 392, 538):
+        girder(d, x - 5, y, 33, 8, tint(col, -6), 3)
+        ellipse(d, x + 1, y + 4, 1.6, 1.6, tint(col, -20))
+        ellipse(d, x + 21, y + 4, 1.6, 1.6, tint(col, -23))
+for x in (123, 536, 798, 1102):
+    tube(d, [(x, 277), (x, 551)], 5.4, (105, 118, 115),
+         [(j, 5) for j in (.12, .45, .72, .97)])
+for x, y, w, h in [(132, 449, 56, 93), (804, 461, 50, 81), (1149, 488, 32, 54)]:
+    c = (119, 125, 119)
+    poly(d, [(x, y + 8), (x + 10, y), (x + w - 7, y),
+             (x + w, y + 7), (x + w, y + h), (x, y + h)], c)
+    box(d, x + 5, y + 12, w - 10, h - 21, tint(c, -6))
+    box(d, x + 6, y + h - 9, w - 12, 6, tint(c, -15))
+    for z in range(16, min(h - 19, 62), 6):
+        box(d, x + 10, y + z, w - 20, 2, tint(c, -15))
+
+def machine(d, x, y, w, h, shade=0):
+    bronze = tint((154, 119, 58), shade)
+    front = tint((179, 143, 67), shade)
+    light = tint((194, 158, 79), shade)
+    dark = tint((128, 99, 52), shade)
+    end = y + h
+    # Shadowed plinth, chamfered shell and three cylinder facets.
+    box(d, x - 8, end - 11, w + 15, 15, (82, 83, 77))
+    box(d, x - 5, end - 13, w + 10, 4, (105, 101, 84))
+    poly(d, [(x, y + 28), (x + 7, y + 12), (x + 22, y + 3),
+             (x + 42, y), (x + w - 22, y), (x + w - 8, y + 11),
+             (x + w, y + 27), (x + w, end - 12), (x, end - 12)], front)
+    poly(d, [(x, y + 28), (x + 7, y + 12), (x + 22, y + 3),
+             (x + 28, y + 24), (x + 28, end - 12), (x, end - 12)], light)
+    poly(d, [(x + w - 24, y + 24), (x + w - 22, y),
+             (x + w - 8, y + 11), (x + w, y + 27),
+             (x + w, end - 12), (x + w - 24, end - 12)], bronze)
+    poly(d, [(x + 7, y + 12), (x + 22, y + 3), (x + 42, y),
+             (x + w - 22, y), (x + w - 24, y + 24), (x + 28, y + 24)], light)
+    stroke(d, [(x + 1, y + 29), (x + 28, y + 25),
+               (x + w - 24, y + 25), (x + w - 1, y + 29)], 1.7, dark)
+    gx, gy = x + w * .34, y + h * .54
+    ellipse(d, gx, gy, 15, 15, dark)
+    ellipse(d, gx, gy - .6, 13, 13, (193, 189, 169))
+    poly(d, [(gx - 2, gy + 1), (gx + 2, gy + 2), (gx + 9, gy - 7)], (139, 76, 56))
+    ellipse(d, gx, gy, 2.3, 2.3, (116, 108, 89))
+    for a in (.3, 1.1, 1.9, 2.7, 3.5):
+        stroke(d, [(gx + cos(a) * 10, gy - sin(a) * 10),
+                   (gx + cos(a) * 11.5, gy - sin(a) * 11.5)], 1.0, (146, 141, 127))
+    bx, by = x + w - 34, y + h * .43
+    box(d, bx, by, 20, 23, (102, 90, 66))
+    box(d, bx + 2, by + 2, 16, 18, (71, 76, 68))
+    for j, color in enumerate([(89, 133, 104), (171, 156, 84), (153, 102, 74)]):
+        box(d, bx + 4 + 4 * j, by + 6, 2.4, 10 - j * 1.4, color)
+    box(d, x + 7, end - 31, w - 14, 17, bronze)
+    for k in range(6):
+        px = x + 9 + k * (w - 18) / 6
+        poly(d, [(px, end - 29), (px + 8, end - 29),
+                 (px + 13, end - 16), (px + 4, end - 16)], (77, 79, 70))
+    for s in (7, w - 9):
+        ellipse(d, x + s, y + 33, 1.5, 1.5, dark)
+
+# The recognizable pipes, signs, fixtures and generators.
+mid, d = plane()
+red = (144, 79, 61)
+yellow = (156, 124, 60)
+blue = (74, 112, 135)
+tube(d, [(91, 143), (91, 550)], 5.7, red, [(.21, 6), (.73, 6), (.95, 7)])
+tube(d, [(477, 159), (477, 403)], 6.1, yellow, [(.18, 6), (.78, 7), (.94, 7)])
+tube(d, [(-8, 152), (1208, 152)], 7.1, red, [(j / 13, 8.2) for j in range(1, 13)])
+tube(d, [(-8, 167), (1208, 167)], 5.1, yellow, [(j / 12, 6.4) for j in range(1, 12)])
+tube(d, [(658, 282), (1210, 282)], 6.8, blue, [(.16, 6), (.37, 6), (.61, 6), (.85, 6), (.99, 6)])
+
+def valve(d, x, y, r, c):
+    dark = tint(c, -17)
+    for a in (0, pi / 3, 2 * pi / 3):
+        dx, dy = cos(a) * r * .84, sin(a) * r * .84
+        stroke(d, [(x - dx, y - dy), (x + dx, y + dy)], 2.8, c)
+    outer = [(x + r * cos(i * pi / 6), y + r * sin(i * pi / 6)) for i in range(13)]
+    stroke(d, outer, 4, dark)
+    stroke(d, outer[6:12], 1.6, tint(c, 15))
+    ellipse(d, x, y, 4, 4, c)
+    ellipse(d, x - .4, y - .7, 1.6, 1.6, tint(c, 19))
+
+valve(d, 91, 359, 14, (139, 76, 61))
+valve(d, 799, 282, 14, (61, 105, 82))
+valve(d, 477, 282, 13, (143, 89, 58))
+
+# The shallow diagonal branch and the larger descending body.
+tube(d, [(-37, 73), (968, 453)], 22.5, (71, 106, 103),
+     [(f, 10) for f in (.09, .21, .32, .44, .55, .66, .77, .87, .96)],
+     metal=(67, 97, 95))
+duct = [(-46, 112), (841, 469)]
+tube(d, duct, 30.5, (65, 104, 100),
+     [(f, 14) for f in (.085, .19, .30, .41, .52, .63, .74, .85, .96)],
+     metal=(63, 91, 89))
+# Machined side plates follow the pipe direction.
+for x, y, scale in ((224, 224, 1), (526, 346, 1), (659, 396, 1), (399, 242, .9)):
+    points = [(x, y), (x + 29 * scale, y + 11 * scale),
+              (x + 24 * scale, y + 23 * scale), (x - 5 * scale, y + 12 * scale)]
+    poly(d, points, (93, 92, 75))
+    stroke(d, points[:2], 1.5, (117, 115, 92))
+    ellipse(d, x + 2, y + 5, 1.3, 1.3, (132, 127, 103))
+    ellipse(d, x + 22 * scale, y + 13 * scale, 1.3, 1.3, (132, 127, 103))
+
+def sign(d, x, y, s):
+    poly(d, [(x - 16*s, y + 11*s), (x, y - 17*s),
+             (x + 16*s, y + 11*s)], (106, 96, 66))
+    poly(d, [(x - 14*s, y + 9*s), (x, y - 15*s),
+             (x + 14*s, y + 9*s)], (180, 153, 81))
+    poly(d, [(x + 2*s, y - 10*s), (x - 4*s, y),
+             (x, y), (x - 2*s, y + 7*s), (x + 6*s, y - 3*s),
+             (x + 2*s, y - 3*s)], (77, 76, 66))
+
+sign(d, 251, 331, 1.06)
+sign(d, 1021, 165, .86)
+machine(d, 589, 402, 127, 140)
+machine(d, 817, 413, 109, 129, -1)
+machine(d, 1047, 412, 104, 130, 2)
+
+for x, y in lamps:
+    # Faceted sconce lens and its wall bracket. Wall illumination lives on the rear plane.
+    poly(d, [(x - 8, y - 7), (x - 5, y - 11), (x + 6, y - 11),
+             (x + 9, y - 7), (x + 7, y + 7), (x - 6, y + 7)],
+         (145, 125, 86))
+    poly(d, [(x - 6, y - 5), (x - 4, y - 8), (x + 4, y - 8),
+             (x + 6, y - 5), (x + 5, y + 4), (x - 5, y + 4)],
+         (221, 182, 107))
+    box(d, x - 3, y - 5, 6, 8, (245, 211, 141))
+    stroke(d, [(x - 8, y - 7), (x + 8, y - 7)], 2.2, (128, 116, 91))
+    stroke(d, [(x - 6, y + 5), (x + 6, y + 5)], 1.5, (169, 140, 89))
+
+# Structural edges nearest the gameplay, behind its 3D geometry.
+near, d = plane()
+tube(d, [(11, 35), (1189, 35)], 6.5, (109, 111, 107),
+     [(f, 7) for f in (.08, .21, .35, .49, .64, .77, .91)])
+girder(d, -15, 0, 1225, 13, (115, 114, 105), 6)
+stroke(d, [(-5, 14), (1205, 14)], 1.9, (100, 102, 97))
+for x in (1, 214, 427, 640, 853, 1066, 1176):
+    poly(d, [(x, 4), (x + 17, 4), (x + 17, 21), (x + 12, 28),
+             (x + 3, 28), (x, 22)], (111, 111, 103))
+    ellipse(d, x + 9, 21, 2.1, 2.1, (91, 95, 91))
+    stroke(d, [(x + 2, 7), (x + 2, 22), (x + 5, 26)], 1.4, (129, 126, 114))
+column(d, -7, 6, 24, 551, (119, 121, 115), 6)
+column(d, 1187, 6, 25, 551, (120, 122, 116), 7)
+poly(d, [(1194, 10), (1187, 13), (1181, 34), (1181, 557),
+         (1187, 557), (1187, 35)], (102, 108, 105))
+for x in (-4, 1185):
+    for y in (32, 494, 543):
+        girder(d, x, y, 21, 6, (116, 116, 108), 2.4)
+for x, pts in ((23, [(23, 21), (74, 21), (23, 75)]),
+               (1178, [(1126, 21), (1186, 21), (1186, 75)])):
+    poly(d, pts, (121, 121, 111))
+    p, q, r = pts
+    poly(d, [q, (q[0] + (5 if x == 23 else -5), q[1]),
+             (r[0], r[1] + 7), r], (96, 102, 98))
+
+stacks = [back, midfar, mid, near]
+names = ['capa0_fondo.png', 'capa1_media_lejana.png', 'capa2_media.png', 'capa3_cercana.png']
+for img, name in zip(stacks, names):
+    img.save(LAYERS / name, optimize=True)
+
+def composite(offsets):
+    result = back.convert('RGBA')
+    for layer, dx in zip(stacks[1:], offsets):
+        result.alpha_composite(layer, (dx, 0))
+    return result.convert('RGB')
+
+composite((0, 0, 0)).save(ROOT / 'vista_capas_v8.png', optimize=True)
+composite((-34, -96, -172)).save(ROOT / 'vista_paralaje_v8.png', optimize=True)
+'@ | Set-Content -LiteralPath .v8_render.py -Encoding UTF8
+python .v8_render.py" in C:\proyectos\quibar-guardianes-del-rio\SourceArt\Nivel2_Fondo_v8
+ succeeded in 20147ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from PIL import Image, ImageDraw
+from pathlib import Path
+p = Path.cwd()
+files = [p / 'vista_capas_v8.png', p / 'vista_paralaje_v8.png', *sorted((p/'capas').glob('*.png'))]
+sheet = Image.new('RGB', (1250, 1005), (62, 66, 67))
+for i, f in enumerate(files):
+    img = Image.open(f).convert('RGBA')
+    img.thumbnail((602, 281), Image.Resampling.LANCZOS)
+    col, row = i%2, i//2
+    x, y = 14 + col * 618, 18 + row * 330
+    sheet.paste(img, (x, y+24), img)
+    ImageDraw.Draw(sheet).text((x, y), f.name, fill='white')
+sheet.save('.v8_revision.png')
+'@ | python -" in C:\proyectos\quibar-guardianes-del-rio\SourceArt\Nivel2_Fondo_v8
+ succeeded in 4983ms:
+codex
+Las cuatro capas ya están montadas. En la primera revisión, el muro quedó más frío que en la referencia y algunas luminarias se veían delante del ducto. Voy a ajustar el color y la oclusión antes de validar los PNG finales.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p = Path('.v8_render.py')
+s = p.read_text(encoding='utf-8-sig')
+s = s.replace('133, 151, 159', '142, 148, 150')
+s = s.replace('facets(d, x + 1.3, y + 1.6, next_x - x - 2.8, next_y - y - 3.2, c)',
+              'facets(d, x + 1.3, y + 1.6, next_x - x - 2.8, next_y - y - 3.2, (c[0]+5, c[1], c[2]-4))')
+s = s.replace('(-37, 73), (968, 453)', '(-37, 73), (960, 437)')
+s = s.replace('(-46, 112), (841, 469)', '(-46, 86), (850, 510)')
+s = s.replace('((224, 224, 1), (526, 346, 1), (659, 396, 1), (399, 242, .9))',
+              '((224, 223, 1), (526, 367, 1), (659, 428, 1), (399, 239, .9))')
+start = s.index('for x, y in lamps:', s.index('machine(d, 1047'))
+end = s.index('# Structural edges', start)
+fixtures = s[start:end]
+s = s[:start] + s[end:]
+anchor = s.index('red = (144, 79, 61)')
+s = s[:anchor] + fixtures + s[anchor:]
+s = s.replace('composite((-34, -96, -172))', 'composite((-26, -65, -141))')
+p.write_text(s, encoding='utf-8')
+'@ | python -
+python .v8_render.py" in C:\proyectos\quibar-guardianes-del-rio\SourceArt\Nivel2_Fondo_v8
+ succeeded in 19214ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+# Fondo v8 de la sala central
+
+El lienzo frontal corresponde a **8400 × 3900 cm** y se exportó a **4096 × 1902 px**. El borde inferior se alinea con el piso y el superior con el techo. Las cuatro imágenes comparten encuadre, orientación y origen. El eje X avanza hacia la derecha y la cámara mira de +Y hacia −Y. La escena se reconstruyó con geometría facetada a partir de las tres capturas de "'`referencia/`.
+
+## Capas de atrás hacia delante
+
+| PNG en `capas/` | Modo | Contenido | Y relativo al muro | Desplazamiento en la vista |
+| --- | --- | --- | ---: | ---: |
+| `capa0_fondo.png` | RGB opaco | Muro de hormigón, juntas, registros y luz ámbar difusa, con bruma azul grisácea. | 0 cm | 0 px |
+| `capa1_media_lejana.png` | RGBA binario | Columnas, travesaños, conducciones verticales y gabinetes de servicio en tonos atenuados. | +150 cm | −26 px |
+| `capa2_media.png` | RGBA binario | Luminarias, cañerías roja, amarilla y azul, válvulas, ducto diagonal verde petróleo, señales de peligro y tres generadores amarillos. | +375 cm | −65 px |
+| `capa3_cercana.png` | RGBA binario | Dintel, tubo superior, escuadras y pilares laterales. El centro queda abierto para que se lean las plataformas. | +810 cm | −141 px |
+
+Las distancias son un punto de partida y se miden hacia la cámara desde el muro. Mantén las cuatro capas detrás de la geometría jugable. El piso, las plataformas, las barandas, los ascensores, las pasarelas eléctricas y los tubos de entrada y salida corresponden a la escena 3D.
+
+## Comprobación y montaje
+
+- `vista_capas_v8.png` muestra las cuatro capas alineadas.
+- `vista_paralaje_v8.png` usa el mismo lienzo y simula un avance de cámara hacia +X. Los valores de la última columna indican cuánto se corrió cada plano hacia la izquierda respecto del muro.
+- Con cámara ortográfica, la separación en Y por sí sola conserva la proyección lateral. Aplica un desplazamiento en X por capa según el movimiento de cámara, con una amplitud creciente hacia la capa cercana. Con perspectiva, comprueba la escala y el registro desde la cámara del nivel.
+- En la prueba, el desplazamiento deja visible una franja del muro en el borde derecho. En el juego, limita el recorrido visible de los planos o deja margen lateral suficiente para el desplazamiento máximo. Mantén el anclaje vertical común para conservar la alineación con piso y techo.
+- Los halos difusos están integrados en el muro opaco y las luminarias están en el plano medio. Un desplazamiento extremo hará visible la separación entre ambos. Si eso ocurre en juego, reduce el desplazamiento del plano medio o sustituye el halo por iluminación que acompañe a las luminarias.
+- Las capas transparentes contienen alfa 0 o 255. Usa alfa enmascarado para mantener los recortes y comprueba sus bordes con los mipmaps a la distancia real de cámara. Las vistas son comprobaciones 2D.
+'"'@ | Set-Content -LiteralPath NOTAS_v8.md -Encoding UTF8" in C:\proyectos\quibar-guardianes-del-rio\SourceArt\Nivel2_Fondo_v8
+ succeeded in 508ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+from PIL import Image, ImageChops
+root = Path.cwd()
+folder = root/'capas'
+spec = {'capa0_fondo.png': 'RGB', 'capa1_media_lejana.png': 'RGBA',
+        'capa2_media.png': 'RGBA', 'capa3_cercana.png': 'RGBA'}
+assert {p.name for p in folder.iterdir()} == set(spec)
+layers = []
+for name, mode in spec.items():
+    path = folder/name
+    with Image.open(path) as file:
+        file.verify()
+    img = Image.open(path)
+    layers.append(img)
+    assert (img.format, img.size, img.mode) == ('PNG', (4096,1902), mode)
+    if mode == 'RGBA':
+        hist = img.getchannel('A').histogram()
+        assert hist[0] and hist[-1] and not any(hist[1:-1])
+        print(f'{name} {mode} {img.width}x{img.height}, {hist[-1]/(img.width*img.height):.1%} cubierto, alfa 0/255')
+    else:
+        print(f'{name} {mode} {img.width}x{img.height}, opaco')
+
+sheet = Image.new('RGB', (1040, 982))
+for i, (name, offsets) in enumerate([
+    ('vista_capas_v8.png', (0,0,0)),
+    ('vista_paralaje_v8.png', (-26,-65,-141)),
+]):
+    path = root/name
+    with Image.open(path) as file:
+        file.verify()
+    view = Image.open(path)
+    assert (view.format, view.size, view.mode) == ('PNG', (4096,1902), 'RGB')
+    composite = layers[0].convert('RGBA')
+    for layer, dx in zip(layers[1:], offsets):
+        composite.alpha_composite(layer, (dx,0))
+    assert not ImageChops.difference(view, composite.convert('RGB')).getbbox()
+    sheet.paste(view.resize((1040,483), Image.Resampling.LANCZOS),(0, i*499))
+    print(f'{name} coincide pixel a pixel con la composicion esperada')
+assert (root/'NOTAS_v8.md').stat().st_size > 2000
+sheet.save('.v8_revision.png')
+'@ | python -" in C:\proyectos\quibar-guardianes-del-rio\SourceArt\Nivel2_Fondo_v8
+ succeeded in 3776ms:
+capa0_fondo.png RGB 4096x1902, opaco
+capa1_media_lejana.png RGBA 4096x1902, 26.5% cubierto, alfa 0/255
+capa2_media.png RGBA 4096x1902, 27.0% cubierto, alfa 0/255
+capa3_cercana.png RGBA 4096x1902, 9.6% cubierto, alfa 0/255
+vista_capas_v8.png coincide pixel a pixel con la composicion esperada
+vista_paralaje_v8.png coincide pixel a pixel con la composicion esperada
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Remove-Item -LiteralPath '.v8_render.py','.v8_revision.png'; Get-ChildItem -LiteralPath 'capas','vista_capas_v8.png','vista_paralaje_v8.png','NOTAS_v8.md' | Select-Object Name,Length" in C:\proyectos\quibar-guardianes-del-rio\SourceArt\Nivel2_Fondo_v8
+ succeeded in 796ms:
+
+Name                   Length
+----                   ------
+capa0_fondo.png        464092
+capa1_media_lejana.png  44914
+capa2_media.png        132694
+capa3_cercana.png       40065
+vista_capas_v8.png     370185
+vista_paralaje_v8.png  379699
+NOTAS_v8.md              2905
+
+
+
+codex
+Reconstruí el fondo de la sala central desde cero a partir de las tres capturas de `referencia/`. Entregué cuatro capas PNG de **4096 × 1902 px** en [capas/](/C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v8/capas), del muro lejano al marco estructural cercano. Verifiqué que el muro es RGB opaco y que las otras tres capas tienen alfa binario 0/255.
+
+- [Vista con las capas superpuestas](/C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v8/vista_capas_v8.png)
+- [Vista con desplazamiento de paralaje](/C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v8/vista_paralaje_v8.png)
+- [NOTAS_v8.md](/C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v8/NOTAS_v8.md)
+
+Las notas incluyen las distancias iniciales sugeridas y los ajustes de montaje para los bordes y los halos de las lámparas. La comprobación se hizo en 2D y queda pendiente probar el resultado con la cámara del juego.
+tokens used
+32.507
+Reconstruí el fondo de la sala central desde cero a partir de las tres capturas de `referencia/`. Entregué cuatro capas PNG de **4096 × 1902 px** en [capas/](/C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v8/capas), del muro lejano al marco estructural cercano. Verifiqué que el muro es RGB opaco y que las otras tres capas tienen alfa binario 0/255.
+
+- [Vista con las capas superpuestas](/C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v8/vista_capas_v8.png)
+- [Vista con desplazamiento de paralaje](/C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v8/vista_paralaje_v8.png)
+- [NOTAS_v8.md](/C:/proyectos/quibar-guardianes-del-rio/SourceArt/Nivel2_Fondo_v8/NOTAS_v8.md)
+
+Las notas incluyen las distancias iniciales sugeridas y los ajustes de montaje para los bordes y los halos de las lámparas. La comprobación se hizo en 2D y queda pendiente probar el resultado con la cámara del juego.
