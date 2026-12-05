@@ -4,9 +4,11 @@
 #include "GameFramework/Actor.h"
 #include "QuibarZonaLiberacion.generated.h"
 
+class AQuibarNadador;
 class AQuibarRedRescate;
 class UBoxComponent;
 class UPointLightComponent;
+class UPrimitiveComponent;
 
 /**
  * Final del nivel 2: el punto del río, lejos de la represa, donde Quíbar suelta al pez que rescató.
@@ -49,10 +51,20 @@ public:
 	bool EstaCompleta() const { return bCompleta; }
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void Tick(float DeltaTime) override;
 
 private:
+	UFUNCTION()
+	void AlEntrarZona(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+
+	UFUNCTION()
+	void AlSalirZona(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex);
+
+	void IntentarCompletar(AQuibarNadador* Nadador);
 	void MostrarPanel();
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
@@ -62,6 +74,8 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UPointLightComponent> Brillo;
+
+	TWeakObjectPtr<AQuibarNadador> NadadorEnZona;
 
 	bool bCompleta = false;
 };

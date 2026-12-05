@@ -197,4 +197,7 @@ protected:
 	/** Distancia del origen del actor a las puntas de las patas (cm), medida en reposo. */
 	float DistanciaPies = 0.f;
 	bool bPiesMedidos = false;
+	float TimerSuelo = 0.f;
+	float ZObjetivoSuelo = 0.f;
+	bool bTieneSuelo = false;
 };

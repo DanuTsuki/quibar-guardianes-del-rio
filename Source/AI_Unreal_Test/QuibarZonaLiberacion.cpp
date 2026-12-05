@@ -31,31 +31,9 @@ AQuibarZonaLiberacion::AQuibarZonaLiberacion()
 	Brillo->SetLightColor(ColorBrillo);
 }
 
-void AQuibarZonaLiberacion::OnConstruction(const FTransform& Transform)
+void AQuibarZonaLiberacion::BeginPlay()
 {
-	Super::OnConstruction(Transform);
-	Zona->SetBoxExtent(Extension);
-	Brillo->SetLightColor(ColorBrillo);
-	Brillo->SetIntensity(IntensidadBrillo);
-}
-
-void AQuibarZonaLiberacion::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-	const UWorld* Mundo = GetWorld();
-	if (!Mundo || !Mundo->IsGameWorld())
-	{
-		return;
-	}
-	// Latido suave del agua: invita a llegar, sin parecer una línea de meta.
-	if (!bCompleta)
-	{
-		Brillo->SetIntensity(IntensidadBrillo * (1.f + 0.3f * FMath::Sin(Mundo->GetTimeSeconds() * 2.2f)));
-	}
-	if (bCompleta)
-	{
-		return;
-	}
+	Super::BeginPlay();
 	if (!Red)
 	{
 		for (TActorIterator<AQuibarRedRescate> It(GetWorld()); It; ++It)
@@ -64,13 +42,48 @@ void AQuibarZonaLiberacion::Tick(float DeltaTime)
 			break;
 		}
 	}
-	// Sin el pez a cuestas (red sin cortar) no hay nada que soltar.
-	if (!Red || !Red->EstaLiberado())
+	Zona->OnComponentBeginOverlap.AddDynamic(this, &AQuibarZonaLiberacion::AlEntrarZona);
+	Zona->OnComponentEndOverlap.AddDynamic(this, &AQuibarZonaLiberacion::AlSalirZona);
+}
+
+void AQuibarZonaLiberacion::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	Zona->SetBoxExtent(Extension);
+	Brillo->SetLightColor(ColorBrillo);
+	Brillo->SetIntensity(IntensidadBrillo);
+}
+
+void AQuibarZonaLiberacion::AlEntrarZona(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	if (bCompleta)
 	{
 		return;
 	}
-	AQuibarNadador* Nadador = Cast<AQuibarNadador>(UGameplayStatics::GetPlayerPawn(this, 0));
-	if (!Nadador || Nadador->EstaAtrapado() || !Zona->IsOverlappingActor(Nadador))
+	if (AQuibarNadador* Nadador = Cast<AQuibarNadador>(OtherActor))
+	{
+		NadadorEnZona = Nadador;
+		IntentarCompletar(Nadador);
+	}
+}
+
+void AQuibarZonaLiberacion::AlSalirZona(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	if (NadadorEnZona.Get() == OtherActor)
+	{
+		NadadorEnZona.Reset();
+	}
+}
+
+void AQuibarZonaLiberacion::IntentarCompletar(AQuibarNadador* Nadador)
+{
+	if (bCompleta || !Nadador || Nadador->EstaAtrapado())
+	{
+		return;
+	}
+	if (!Red || !Red->EstaLiberado())
 	{
 		return;
 	}
@@ -81,6 +94,9 @@ void AQuibarZonaLiberacion::Tick(float DeltaTime)
 	}
 
 	bCompleta = true;
+	NadadorEnZona.Reset();
+	SetActorTickEnabled(false);
+
 	if (Partida)
 	{
 		Partida->TerminarNivel();
@@ -104,6 +120,28 @@ void AQuibarZonaLiberacion::Tick(float DeltaTime)
 	Nadador->Celebrar();
 	Brillo->SetIntensity(IntensidadBrillo * 2.5f);
 	GetWorldTimerManager().SetTimer(TemporizadorPanel, this, &AQuibarZonaLiberacion::MostrarPanel, RetardoPanel, false);
+}
+
+void AQuibarZonaLiberacion::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	const UWorld* Mundo = GetWorld();
+	if (!Mundo || !Mundo->IsGameWorld())
+	{
+		return;
+	}
+	if (bCompleta)
+	{
+		SetActorTickEnabled(false);
+		return;
+	}
+	// Latido suave del agua: invita a llegar, sin parecer una línea de meta.
+	Brillo->SetIntensity(IntensidadBrillo * (1.f + 0.3f * FMath::Sin(Mundo->GetTimeSeconds() * 2.2f)));
+
+	if (AQuibarNadador* Nadador = NadadorEnZona.Get())
+	{
+		IntentarCompletar(Nadador);
+	}
 }
 
 void AQuibarZonaLiberacion::MostrarPanel()

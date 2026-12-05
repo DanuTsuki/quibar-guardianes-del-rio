@@ -131,6 +131,9 @@ private:
 
 	float DistanciaPies = 0.f;
 	bool bPiesMedidos = false;
+	float TimerSuelo = 0.f;
+	float ZObjetivoSuelo = 0.f;
+	bool bTieneSuelo = false;
 
 	float ZNombre = 0.f;
 

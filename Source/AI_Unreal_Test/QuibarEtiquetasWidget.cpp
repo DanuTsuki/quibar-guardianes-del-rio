@@ -11,6 +11,31 @@
 #include "QuibarPezEsqueletico.h"
 #include "Styling/CoreStyle.h"
 
+void UQuibarEtiquetasWidget::NativeConstruct()
+{
+	Super::NativeConstruct();
+	PoblarCache(GetWorld());
+}
+
+void UQuibarEtiquetasWidget::PoblarCache(UWorld* Mundo) const
+{
+	CriaturasCache.Reset();
+	PecesCache.Reset();
+	if (!Mundo)
+	{
+		return;
+	}
+	for (TActorIterator<AQuibarCriatura> It(Mundo); It; ++It)
+	{
+		CriaturasCache.Add(*It);
+	}
+	for (TActorIterator<AQuibarPezEsqueletico> It(Mundo); It; ++It)
+	{
+		PecesCache.Add(*It);
+	}
+	bCachePoblado = true;
+}
+
 int32 UQuibarEtiquetasWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Geometria, const FSlateRect& Recorte,
 	FSlateWindowElementList& Elementos, int32 Capa, const FWidgetStyle& Estilo, bool bPadreActivo) const
 {
@@ -19,6 +44,14 @@ int32 UQuibarEtiquetasWidget::NativePaint(const FPaintArgs& Args, const FGeometr
 	APlayerController* PC = GetOwningPlayer();
 	UWorld* Mundo = GetWorld();
 	if (!PC || !Mundo || !FSlateApplication::IsInitialized())
+	{
+		return Capa;
+	}
+	if (!bCachePoblado)
+	{
+		PoblarCache(Mundo);
+	}
+	if (CriaturasCache.IsEmpty() && PecesCache.IsEmpty())
 	{
 		return Capa;
 	}
@@ -47,24 +80,34 @@ int32 UQuibarEtiquetasWidget::NativePaint(const FPaintArgs& Args, const FGeometr
 			Texto, Fuente, ESlateDrawEffect::None, FLinearColor::FromSRGBColor(Color));
 	};
 
-	for (TActorIterator<AQuibarCriatura> It(Mundo); It; ++It)
+	for (const TWeakObjectPtr<AQuibarCriatura>& WeakCriatura : CriaturasCache)
 	{
+		const AQuibarCriatura* Criatura = WeakCriatura.Get();
+		if (!Criatura)
+		{
+			continue;
+		}
 		FText Texto;
 		FColor Color;
 		FVector Punto;
 		float Distancia = 0.f;
-		if (It->ObtenerCartel(Texto, Color, Punto, Distancia))
+		if (Criatura->ObtenerCartel(Texto, Color, Punto, Distancia))
 		{
 			Dibujar(Texto, Color, Punto, Distancia);
 		}
 	}
-	for (TActorIterator<AQuibarPezEsqueletico> It(Mundo); It; ++It)
+	for (const TWeakObjectPtr<AQuibarPezEsqueletico>& WeakPez : PecesCache)
 	{
+		const AQuibarPezEsqueletico* Pez = WeakPez.Get();
+		if (!Pez)
+		{
+			continue;
+		}
 		FText Texto;
 		FColor Color;
 		FVector Punto;
 		float Distancia = 0.f;
-		if (It->ObtenerCartel(Texto, Color, Punto, Distancia))
+		if (Pez->ObtenerCartel(Texto, Color, Punto, Distancia))
 		{
 			Dibujar(Texto, Color, Punto, Distancia);
 		}

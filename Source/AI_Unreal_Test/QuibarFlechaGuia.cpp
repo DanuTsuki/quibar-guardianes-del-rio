@@ -37,11 +37,20 @@ void AQuibarFlechaGuia::BeginPlay()
 {
 	Super::BeginPlay();
 	SetActorHiddenInGame(true);
+
+	for (TActorIterator<AQuibarRedRescate> It(GetWorld()); It; ++It)
+	{
+		Red = *It;
+		break;
+	}
+	GameModeCache = Cast<AQuibarNadoGameMode>(UGameplayStatics::GetGameMode(this));
+	NadadorCache = UGameplayStatics::GetPlayerPawn(this, 0);
+	CamaraCache = UGameplayStatics::GetPlayerCameraManager(this, 0);
 }
 
 bool AQuibarFlechaGuia::DebeMostrarse() const
 {
-	if (const AQuibarNadoGameMode* GM = Cast<AQuibarNadoGameMode>(UGameplayStatics::GetGameMode(this)))
+	if (const AQuibarNadoGameMode* GM = GameModeCache.Get())
 	{
 		if (GM->EstaAgotado() || GM->EstaTerminado())
 		{
@@ -57,23 +66,30 @@ void AQuibarFlechaGuia::Tick(float DeltaTime)
 
 	if (!Red)
 	{
-		for (TActorIterator<AQuibarRedRescate> It(GetWorld()); It; ++It)
-		{
-			Red = *It;
-			break;
-		}
+		SetActorHiddenInGame(true);
+		SetActorTickEnabled(false);
+		return;
 	}
-	const AActor* Nadador = UGameplayStatics::GetPlayerPawn(this, 0);
-	if (!Red || !Nadador)
+	if (!NadadorCache.IsValid())
+	{
+		NadadorCache = UGameplayStatics::GetPlayerPawn(this, 0);
+	}
+	const APawn* Nadador = NadadorCache.Get();
+	if (!Nadador)
 	{
 		SetActorHiddenInGame(true);
 		return;
 	}
 
-	Visible = FMath::FInterpConstantTo(Visible, DebeMostrarse() ? 1.f : 0.f, DeltaTime, 3.f);
+	const bool bMostrar = DebeMostrarse();
+	Visible = FMath::FInterpConstantTo(Visible, bMostrar ? 1.f : 0.f, DeltaTime, 3.f);
 	SetActorHiddenInGame(Visible <= 0.01f);
 	if (Visible <= 0.01f)
 	{
+		if (!bMostrar)
+		{
+			SetActorTickEnabled(false);
+		}
 		return;
 	}
 
@@ -82,7 +98,11 @@ void AQuibarFlechaGuia::Tick(float DeltaTime)
 
 	// Compensa la distancia de cámara: nadando está a 32 m y a pie a 13 m; la flecha mantiene el mismo tamaño en pantalla.
 	float Factor = 1.f;
-	if (const APlayerCameraManager* Cam = UGameplayStatics::GetPlayerCameraManager(this, 0))
+	if (!CamaraCache.IsValid())
+	{
+		CamaraCache = UGameplayStatics::GetPlayerCameraManager(this, 0);
+	}
+	if (const APlayerCameraManager* Cam = CamaraCache.Get())
 	{
 		Factor = FMath::Clamp(FVector::Dist(Cam->GetCameraLocation(), Nadador->GetActorLocation()) / DistanciaCamaraReferencia, 0.2f, 3.f);
 	}

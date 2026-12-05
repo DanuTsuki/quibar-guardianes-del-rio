@@ -70,7 +70,7 @@ void AQuibarTroncoRodante::Reiniciar()
 bool AQuibarTroncoRodante::BuscarSuelo(const FVector& Centro, float& OutZ) const
 {
 	FHitResult Hit;
-	FCollisionQueryParams P(SCENE_QUERY_STAT(TroncoSuelo), true, this);
+	FCollisionQueryParams P(SCENE_QUERY_STAT(TroncoSuelo), false, this);
 	if (APawn* J = UGameplayStatics::GetPlayerPawn(this, 0))
 	{
 		P.AddIgnoredActor(J);
@@ -211,7 +211,7 @@ void AQuibarTroncoRodante::Tick(float DeltaTime)
 		FVector Pos = Anterior + VelocidadVertical * DeltaTime;
 		// Traza barrida: de la posición anterior a donde quedaría la base del tronco, para no atravesar el suelo en un cuadro largo.
 		FHitResult Impacto;
-		FCollisionQueryParams P(SCENE_QUERY_STAT(TroncoCaida), true, this);
+		FCollisionQueryParams P(SCENE_QUERY_STAT(TroncoCaida), false, this);
 		if (APawn* J = UGameplayStatics::GetPlayerPawn(this, 0))
 		{
 			P.AddIgnoredActor(J);

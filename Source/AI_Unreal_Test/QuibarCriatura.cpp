@@ -58,6 +58,7 @@ namespace
 AQuibarCriatura::AQuibarCriatura()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickInterval = 0.033f;
 	Raiz = CreateDefaultSubobject<USceneComponent>(TEXT("Raiz"));
 	SetRootComponent(Raiz);
 }
@@ -406,19 +407,28 @@ void AQuibarCriatura::SeguirSuelo(float Dt)
 	}
 
 	const FVector Pos = GetActorLocation();
-	TArray<FHitResult> Golpes;
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(QuibarSuelo), true, this);
-	const FVector Desde = Pos + FVector(0.f, 0.f, 400.f);
-	const FVector Hasta = Pos - FVector(0.f, 0.f, 3000.f);
-	GetWorld()->LineTraceMultiByChannel(Golpes, Desde, Hasta, ECC_WorldStatic, Params);
-	for (const FHitResult& Golpe : Golpes)
+	TimerSuelo -= Dt;
+	if (TimerSuelo <= 0.f || !bTieneSuelo)
 	{
-		if (!ActoresSuelo.IsEmpty() && !ActoresSuelo.Contains(Golpe.GetActor()))
+		TimerSuelo = 0.05f;
+		TArray<FHitResult> Golpes;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(QuibarSuelo), false, this);
+		const FVector Desde = Pos + FVector(0.f, 0.f, 400.f);
+		const FVector Hasta = Pos - FVector(0.f, 0.f, 3000.f);
+		GetWorld()->LineTraceMultiByChannel(Golpes, Desde, Hasta, ECC_WorldStatic, Params);
+		for (const FHitResult& Golpe : Golpes)
 		{
-			continue;
+			if (!ActoresSuelo.IsEmpty() && !ActoresSuelo.Contains(Golpe.GetActor()))
+			{
+				continue;
+			}
+			ZObjetivoSuelo = Golpe.ImpactPoint.Z + DistanciaPies + AlturaSobreSuelo;
+			bTieneSuelo = true;
+			break;
 		}
-		const float ZObjetivo = Golpe.ImpactPoint.Z + DistanciaPies + AlturaSobreSuelo;
-		SetActorLocation(FVector(Pos.X, Pos.Y, FMath::FInterpTo(Pos.Z, ZObjetivo, Dt, 8.f)));
-		break;
+	}
+	if (bTieneSuelo)
+	{
+		SetActorLocation(FVector(Pos.X, Pos.Y, FMath::FInterpTo(Pos.Z, ZObjetivoSuelo, Dt, 8.f)));
 	}
 }
