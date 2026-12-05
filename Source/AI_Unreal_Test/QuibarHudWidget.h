@@ -57,6 +57,14 @@ protected:
 
 	bool bModoRio = false;	// true en el nivel 2 (AQuibarNadoGameMode): HUD con tarros en vez de piñas y latas
 
+	/** Segundos que tarda un objeto recogido en volar hasta su contador. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|HUD", meta = (ClampMin = "0.1"))
+	float DuracionVuelo = 0.75f;
+
+	/** Tamaño (px de diseño) del ícono al aparecer donde se recogió; se encoge hasta el tamaño del contador. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|HUD", meta = (ClampMin = "10"))
+	float TamanoInicioVuelo = 150.f;
+
 private:
 	void Construir();
 	void OcultarAntiguo();
@@ -72,6 +80,29 @@ private:
 	UPROPERTY() TObjectPtr<UWidget> CajaLatas;
 	UPROPERTY() TObjectPtr<UTextBlock> TxtLatas;
 	UPROPERTY() TObjectPtr<UProgressBar> Barra;
+
+	// Objetos recogidos volando al contador: el número sube cuando cada uno llega.
+	struct FVueloHud
+	{
+		TWeakObjectPtr<UImage> Img;
+		FVector2D Desde = FVector2D::ZeroVector;
+		float T = 0.f;			// < 0 = aún esperando su turno (salen escalonados)
+		int32 Valor = 1;
+		bool bPinas = true;		// true = contador de piñas/ramitas (Elementos); false = latas/tarros (Basura)
+	};
+	TArray<FVueloHud> Vuelos;
+	UPROPERTY() TObjectPtr<UCanvasPanel> RaizHud;
+	UPROPERTY() TObjectPtr<UTexture2D> IconoPinas;
+	UPROPERTY() TObjectPtr<UTexture2D> IconoLatas;
+	UPROPERTY() TObjectPtr<UWidget> DestinoPinas;	// ícono del contador (adonde vuela)
+	UPROPERTY() TObjectPtr<UWidget> DestinoLatas;
+	int32 PinasMostradas = 0;
+	int32 LatasMostradas = 0;
+	void LanzarVuelos(bool bPinas, int32 Cantidad);
+	void CancelarVuelos(bool bPinas);
+	void ActualizarVuelos(float DeltaTime);
+	FVector2D PuntoEnHud(const UWidget* W) const;
+	void MostrarCuenta(bool bPinas);
 
 	TArray<float> Temblor;	// por corazón: 1 = recién perdido
 	float RebotePinas = 0.f;

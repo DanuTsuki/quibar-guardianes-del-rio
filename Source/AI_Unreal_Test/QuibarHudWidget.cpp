@@ -11,6 +11,8 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
+#include "Components/Image.h"
+#include "Blueprint/WidgetLayoutLibrary.h"
 #include "Components/ProgressBar.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
@@ -52,6 +54,7 @@ void UQuibarHudWidget::Construir()
 
 	UCanvasPanel* Raiz = WidgetTree->ConstructWidget<UCanvasPanel>();
 	WidgetTree->RootWidget = Raiz;
+	RaizHud = Raiz;
 
 	// --- Vidas (arriba a la izquierda) ---
 	UOverlay* PlacaVidas = WidgetTree->ConstructWidget<UOverlay>();
@@ -139,7 +142,19 @@ void UQuibarHudWidget::Construir()
 void UQuibarHudWidget::AgregarContador(UHorizontalBox* Fila, UTexture2D* Icono, float W, float H, TObjectPtr<UTextBlock>& Texto, TObjectPtr<UWidget>& Caja)
 {
 	UHorizontalBox* Grupo = WidgetTree->ConstructWidget<UHorizontalBox>();
-	UHorizontalBoxSlot* SI = Grupo->AddChildToHorizontalBox(QuibarUi::ImagenTam(WidgetTree, Icono, W, H));
+	USizeBox* CajaIcono = QuibarUi::ImagenTam(WidgetTree, Icono, W, H);
+	// Destino de los objetos que vuelan al contador (ver LanzarVuelos).
+	if (&Texto == &TxtPinas)
+	{
+		IconoPinas = Icono;
+		DestinoPinas = CajaIcono;
+	}
+	else if (&Texto == &TxtLatas)
+	{
+		IconoLatas = Icono;
+		DestinoLatas = CajaIcono;
+	}
+	UHorizontalBoxSlot* SI = Grupo->AddChildToHorizontalBox(CajaIcono);
 	SI->SetVerticalAlignment(VAlign_Center);
 	Texto = QuibarUi::Texto(WidgetTree, TEXT("x 0"), 54, QuibarUi::Crema);
 	UHorizontalBoxSlot* ST = Grupo->AddChildToHorizontalBox(Texto);
@@ -263,15 +278,23 @@ void UQuibarHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime
 	PlacaCuentasW->SetRenderScale(FVector2D(EscalaHud, EscalaHud));
 	BarraW->SetRenderScale(FVector2D(EscalaHud * 0.9f, EscalaHud * 0.9f));
 
-	// Contadores con rebote al subir.
+	// Contadores: al subir, el objeto vuela hasta el contador y el número sube (con rebote) cuando llega.
 	if (!bModoRio && TxtPinas)
 	{
 		const int32 Pinas = QuibarGI::LeerInt(GI, TEXT("Elementos"));
 		if (Pinas != PinasPrevias)
 		{
-			if (PinasPrevias >= 0 && Pinas > PinasPrevias) { RebotePinas = 1.f; }
+			if (PinasPrevias >= 0 && Pinas > PinasPrevias)
+			{
+				LanzarVuelos(true, Pinas - PinasPrevias);
+			}
+			else
+			{
+				CancelarVuelos(true);
+				PinasMostradas = Pinas;
+				MostrarCuenta(true);
+			}
 			PinasPrevias = Pinas;
-			TxtPinas->SetText(FText::FromString(FString::Printf(TEXT("x %d"), Pinas)));
 		}
 		RebotePinas = FMath::Max(0.f, RebotePinas - InDeltaTime * 4.f);
 		Rebotar(CajaPinas, RebotePinas);
@@ -279,12 +302,21 @@ void UQuibarHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime
 	const int32 Latas = QuibarGI::LeerInt(GI, TEXT("Basura"));
 	if (TxtLatas && Latas != LatasPrevias)
 	{
-		if (LatasPrevias >= 0 && Latas > LatasPrevias) { ReboteLatas = 1.f; }
+		if (LatasPrevias >= 0 && Latas > LatasPrevias)
+		{
+			LanzarVuelos(false, Latas - LatasPrevias);
+		}
+		else
+		{
+			CancelarVuelos(false);
+			LatasMostradas = Latas;
+			MostrarCuenta(false);
+		}
 		LatasPrevias = Latas;
-		TxtLatas->SetText(FText::FromString(FString::Printf(TEXT("x %d"), Latas)));
 	}
 	ReboteLatas = FMath::Max(0.f, ReboteLatas - InDeltaTime * 4.f);
 	if (CajaLatas) { Rebotar(CajaLatas, ReboteLatas); }
+	ActualizarVuelos(InDeltaTime);
 
 	// Progreso: distancia recorrida hacia el tarro (la meta).
 	float Objetivo = Progreso;
@@ -344,4 +376,135 @@ void UQuibarHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime
 	}
 	Progreso = FMath::FInterpTo(Progreso, Objetivo, InDeltaTime, 5.f);
 	Barra->SetPercent(Progreso);
+}
+
+void UQuibarHudWidget::MostrarCuenta(bool bPinas)
+{
+	UTextBlock* Txt = bPinas ? TxtPinas.Get() : TxtLatas.Get();
+	if (Txt)
+	{
+		Txt->SetText(FText::FromString(FString::Printf(TEXT("x %d"), bPinas ? PinasMostradas : LatasMostradas)));
+	}
+}
+
+FVector2D UQuibarHudWidget::PuntoEnHud(const UWidget* W) const
+{
+	if (!W || !RaizHud)
+	{
+		return FVector2D::ZeroVector;
+	}
+	const FGeometry& G = W->GetCachedGeometry();
+	const FVector2D Absoluto = G.LocalToAbsolute(G.GetLocalSize() * 0.5f);
+	return RaizHud->GetCachedGeometry().AbsoluteToLocal(Absoluto);
+}
+
+void UQuibarHudWidget::LanzarVuelos(bool bPinas, int32 Cantidad)
+{
+	UTexture2D* Icono = bPinas ? IconoPinas.Get() : IconoLatas.Get();
+	if (!RaizHud || !Icono || Cantidad <= 0)
+	{
+		// Sin dónde dibujar: el número sube al instante.
+		(bPinas ? PinasMostradas : LatasMostradas) += FMath::Max(Cantidad, 0);
+		MostrarCuenta(bPinas);
+		(bPinas ? RebotePinas : ReboteLatas) = 1.f;
+		return;
+	}
+
+	// Sale de donde está Quíbar (allí se recogió el objeto), un poco por encima de su centro.
+	FVector2D Desde = RaizHud->GetCachedGeometry().GetLocalSize() * 0.5f;
+	if (APlayerController* PC = GetOwningPlayer())
+	{
+		if (const APawn* Jugador = PC->GetPawn())
+		{
+			FVector2D EnPantalla;
+			if (UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(PC, Jugador->GetActorLocation() + FVector(0.f, 0.f, 70.f), EnPantalla, false))
+			{
+				Desde = EnPantalla;
+			}
+		}
+	}
+
+	// Como mucho 5 íconos (salen escalonados); el último lleva el resto si se suman muchos de golpe.
+	const int32 NumVuelos = FMath::Min(Cantidad, 5);
+	for (int32 i = 0; i < NumVuelos; ++i)
+	{
+		UImage* Img = WidgetTree->ConstructWidget<UImage>();
+		Img->SetBrushFromTexture(Icono, false);
+		Img->SetVisibility(ESlateVisibility::HitTestInvisible);
+		Img->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
+		UCanvasPanelSlot* S = RaizHud->AddChildToCanvas(Img);
+		S->SetAutoSize(false);
+		S->SetSize(FVector2D(TamanoInicioVuelo, TamanoInicioVuelo));
+		S->SetAlignment(FVector2D(0.5f, 0.5f));
+		S->SetPosition(Desde);
+		S->SetZOrder(50);
+		Img->SetRenderOpacity(i == 0 ? 1.f : 0.f);
+
+		FVueloHud V;
+		V.Img = Img;
+		V.Desde = Desde + FVector2D(FMath::FRandRange(-25.f, 25.f), FMath::FRandRange(-15.f, 15.f)) * (i > 0 ? 1.f : 0.f);
+		V.T = -0.09f * i;
+		V.Valor = (i == NumVuelos - 1) ? Cantidad - (NumVuelos - 1) : 1;
+		V.bPinas = bPinas;
+		Vuelos.Add(V);
+	}
+}
+
+void UQuibarHudWidget::CancelarVuelos(bool bPinas)
+{
+	for (int32 i = Vuelos.Num() - 1; i >= 0; --i)
+	{
+		if (Vuelos[i].bPinas == bPinas)
+		{
+			if (UImage* Img = Vuelos[i].Img.Get())
+			{
+				Img->RemoveFromParent();
+			}
+			Vuelos.RemoveAt(i);
+		}
+	}
+}
+
+void UQuibarHudWidget::ActualizarVuelos(float DeltaTime)
+{
+	for (int32 i = Vuelos.Num() - 1; i >= 0; --i)
+	{
+		FVueloHud& V = Vuelos[i];
+		UImage* Img = V.Img.Get();
+		V.T += DeltaTime / FMath::Max(DuracionVuelo, 0.1f);
+		if (!Img || V.T >= 1.f)
+		{
+			// Llegó: suma al número que se ve y el contador rebota.
+			(V.bPinas ? PinasMostradas : LatasMostradas) += V.Valor;
+			MostrarCuenta(V.bPinas);
+			(V.bPinas ? RebotePinas : ReboteLatas) = 1.f;
+			if (Img)
+			{
+				Img->RemoveFromParent();
+			}
+			Vuelos.RemoveAt(i);
+			continue;
+		}
+		if (V.T < 0.f)
+		{
+			continue;	// espera su turno
+		}
+		const float T = V.T;
+		// Pequeño "pop" al aparecer y luego vuelo acelerado en arco hacia el contador, encogiéndose.
+		const float Pop = T < 0.15f ? FMath::Sin(T / 0.15f * PI * 0.5f) : 1.f;
+		const float Viaje = FMath::Clamp((T - 0.12f) / 0.88f, 0.f, 1.f);
+		const float E = Viaje * Viaje * (3.f - 2.f * Viaje);
+		const FVector2D Hasta = PuntoEnHud(V.bPinas ? DestinoPinas.Get() : DestinoLatas.Get());
+		const FVector2D Control = FMath::Lerp(V.Desde, Hasta, 0.35f) + FVector2D(0.f, -220.f);	// arco hacia arriba
+		const FVector2D Pos = FMath::Lerp(FMath::Lerp(V.Desde, Control, E), FMath::Lerp(Control, Hasta, E), E);
+		if (UCanvasPanelSlot* S = Cast<UCanvasPanelSlot>(Img->Slot))
+		{
+			S->SetPosition(Pos);
+		}
+		const float TamFinal = 84.f * EscalaHud / TamanoInicioVuelo;
+		const float Escala = FMath::Lerp(1.f, TamFinal, E) * (0.6f + 0.4f * Pop);
+		Img->SetRenderScale(FVector2D(Escala, Escala));
+		Img->SetRenderTransformAngle(FMath::Sin(T * PI) * 25.f);
+		Img->SetRenderOpacity(1.f);
+	}
 }
