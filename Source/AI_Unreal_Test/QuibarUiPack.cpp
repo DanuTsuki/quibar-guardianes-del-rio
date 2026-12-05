@@ -40,6 +40,11 @@ UQuibarUiPack::UQuibarUiPack()
 	QUIBAR_PACK(TeclaEsc, "TeclaEsc");
 	QUIBAR_PACK(MandoA, "MandoA");
 	QUIBAR_PACK(MandoB, "MandoB");
+	GlifoPSCruz = Pack(TEXT("/Game/Quibar/UI/Glifos/T_Glifo_PS_Cruz.T_Glifo_PS_Cruz"));
+	GlifoPSCirculo = Pack(TEXT("/Game/Quibar/UI/Glifos/T_Glifo_PS_Circulo.T_Glifo_PS_Circulo"));
+	GlifoPSPalanca = Pack(TEXT("/Game/Quibar/UI/Glifos/T_Glifo_PS_Palanca.T_Glifo_PS_Palanca"));
+	GlifoCruceta = Pack(TEXT("/Game/Quibar/UI/Glifos/T_Glifo_Cruceta.T_Glifo_Cruceta"));
+	GlifoFlechas = Pack(TEXT("/Game/Quibar/UI/Glifos/T_Glifo_Flechas.T_Glifo_Flechas"));
 	QUIBAR_PACK(IconoAvanzar, "IconoAvanzar");
 	QUIBAR_PACK(IconoRepetir, "IconoRepetir");
 	Zorro = Pack(TEXT("/Game/Quibar/UI/Menu/Tex/T_UI_Quibar_Pose.T_UI_Quibar_Pose"));

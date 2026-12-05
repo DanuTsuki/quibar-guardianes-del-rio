@@ -1,4 +1,5 @@
 #include "QuibarMandos.h"
+#include "QuibarDispositivo.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "HAL/PlatformProcess.h"
 #include "IInputDevice.h"
@@ -193,6 +194,25 @@ namespace QuibarMandosPriv
 				// Se reutilizan los identificadores: un cable flojo no debe crear uno nuevo en cada reconexion.
 				M.Id = IdsLibres.Num() ? IdsLibres.Pop() : Mapa.AllocateNewInputDeviceId();
 				Mapa.Internal_MapInputDeviceToUser(M.Id, Mapa.GetPrimaryPlatformUser(), EInputDeviceConnectionState::Connected);
+				// Familia del mando para los glifos de la interfaz (✕/○ en PlayStation).
+				EQuibarDispositivo Familia = EQuibarDispositivo::Xbox;
+				switch (SDL_GetGamepadType(Sdl))
+				{
+				case SDL_GAMEPAD_TYPE_PS3:
+				case SDL_GAMEPAD_TYPE_PS4:
+				case SDL_GAMEPAD_TYPE_PS5:
+					Familia = EQuibarDispositivo::PlayStation;
+					break;
+				case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO:
+				case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT:
+				case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
+				case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR:
+					Familia = EQuibarDispositivo::Nintendo;
+					break;
+				default:
+					break;
+				}
+				QuibarDispositivo::RegistrarMandoSdl(M.Id.GetId(), Familia);
 				UE_LOG(LogQuibarMandos, Log, TEXT("Mando conectado: %s"), *Nombre);
 			}
 			SDL_free(Ids);
@@ -256,6 +276,7 @@ namespace QuibarMandosPriv
 				if (M.Ejes[E] != 0.f) { Handler->OnControllerAnalog(Eje(E), Usuario, M.Id, 0.f); }
 			}
 			Mapa.Internal_MapInputDeviceToUser(M.Id, Usuario, EInputDeviceConnectionState::Disconnected);
+			QuibarDispositivo::QuitarMandoSdl(M.Id.GetId());
 			IdsLibres.Add(M.Id);
 			SDL_CloseGamepad(M.Sdl);
 			UE_LOG(LogQuibarMandos, Log, TEXT("Mando desconectado."));

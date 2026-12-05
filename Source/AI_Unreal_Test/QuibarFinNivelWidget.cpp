@@ -1,4 +1,5 @@
 #include "QuibarFinNivelWidget.h"
+#include "QuibarGlifoWidget.h"
 #include "QuibarPuntaje.h"
 #include "QuibarPlayerController.h"
 #include "QuibarGIAcceso.h"
@@ -246,7 +247,7 @@ void UQuibarFinNivelWidget::Construir()
 
 	// --- Botones ---
 	// Cada botón sin texto: [tecla / mando]  [símbolo grande] (avanzar o repetir).
-	auto NuevoBoton = [&](UTexture2D* Fondo, const FString& /*Etiqueta*/, UTexture2D* Tecla, float AnchoTecla, float AltoTecla, UTexture2D* Mando, UTexture2D* Simbolo, TObjectPtr<UButton>& Destino) -> UWidget*
+	auto NuevoBoton = [&](UTexture2D* Fondo, const FString& /*Etiqueta*/, UTexture2D* Tecla, float AnchoTecla, float AltoTecla, EQuibarAccionUi AccionMando, UTexture2D* Simbolo, TObjectPtr<UButton>& Destino) -> UWidget*
 	{
 		Destino = WidgetTree->ConstructWidget<UButton>();
 		FButtonStyle Estilo;
@@ -264,7 +265,7 @@ void UQuibarFinNivelWidget::Construir()
 		auto Centrado = [](UHorizontalBoxSlot* S, FMargin Margen) { S->SetVerticalAlignment(VAlign_Center); S->SetPadding(Margen); };
 		Centrado(Fila->AddChildToHorizontalBox(QuibarUi::ImagenTam(WidgetTree, Tecla, AnchoTecla * Esc, AltoTecla * Esc)), FMargin(0.f));
 		Centrado(Fila->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, TEXT("/"), 60, QuibarUi::Crema)), FMargin(12.f, 0.f));
-		Centrado(Fila->AddChildToHorizontalBox(QuibarUi::ImagenTam(WidgetTree, Mando, 38.f * Esc, 40.f * Esc)), FMargin(0.f));
+		Centrado(Fila->AddChildToHorizontalBox(UQuibarGlifoWidget::Crear(WidgetTree, AccionMando, Esc, true)), FMargin(0.f));	// A/B o X/O según el mando
 		Centrado(Fila->AddChildToHorizontalBox(QuibarUi::ImagenTam(WidgetTree, Simbolo, 100.f, 100.f)), FMargin(20.f, 0.f, 0.f, 0.f));
 		// La cara del botón queda más abajo que el centro de la imagen (las hojas ocupan arriba): se baja el contenido.
 		QuibarUi::EnOverlay(Ov, Fila, HAlign_Center, VAlign_Center, FMargin(24.f, 10.f, 0.f, 0.f));
@@ -276,8 +277,8 @@ void UQuibarFinNivelWidget::Construir()
 	};
 
 	UHorizontalBox* FilaBotones = WidgetTree->ConstructWidget<UHorizontalBox>();
-	FilaBotones->AddChildToHorizontalBox(NuevoBoton(P->BtnTurquesa, TextoSiguiente(), P->TeclaEspacio, 88.f, 34.f, P->MandoA, P->IconoAvanzar, BtnSiguiente))->SetPadding(FMargin(0.f, 0.f, 4.f, 0.f));
-	FilaBotones->AddChildToHorizontalBox(NuevoBoton(P->BtnNaranja, TEXT("Jugar de nuevo"), P->TeclaEsc, 40.f, 38.f, P->MandoB, P->IconoRepetir, BtnRepetir))->SetPadding(FMargin(4.f, 0.f, 0.f, 0.f));
+	FilaBotones->AddChildToHorizontalBox(NuevoBoton(P->BtnTurquesa, TextoSiguiente(), P->TeclaEspacio, 88.f, 34.f, EQuibarAccionUi::Aceptar, P->IconoAvanzar, BtnSiguiente))->SetPadding(FMargin(0.f, 0.f, 4.f, 0.f));
+	FilaBotones->AddChildToHorizontalBox(NuevoBoton(P->BtnNaranja, TEXT("Jugar de nuevo"), P->TeclaEsc, 40.f, 38.f, EQuibarAccionUi::Volver, P->IconoRepetir, BtnRepetir))->SetPadding(FMargin(4.f, 0.f, 0.f, 0.f));
 	BtnSiguiente->OnClicked.AddDynamic(this, &UQuibarFinNivelWidget::AlPulsarSiguiente);
 	BtnRepetir->OnClicked.AddDynamic(this, &UQuibarFinNivelWidget::AlPulsarRepetir);
 	FilaBotones->SetVisibility(ESlateVisibility::Collapsed);

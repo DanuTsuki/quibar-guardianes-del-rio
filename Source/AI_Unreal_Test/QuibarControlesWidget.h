@@ -8,7 +8,7 @@ class UWidget;
 
 /**
  * Panel vertical "CONTROLES" del selector 3D (arriba a la derecha): reemplaza la barra horizontal inferior.
- * Imagen única del pack ("Controles de juego": MOVER, ELEGIR, VOLVER). Visible al elegir nivel o dificultad.
+ * Filas MOVER, ELEGIR y VOLVER con el glifo del dispositivo en uso (teclado, Xbox o PlayStation). Visible al elegir nivel o dificultad.
  * Lo crea AQuibarSelectorController; armado por código con el pack de arte.
  */
 UCLASS()

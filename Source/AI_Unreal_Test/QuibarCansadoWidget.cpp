@@ -1,6 +1,9 @@
 #include "QuibarCansadoWidget.h"
 
 #include "QuibarUiHelpers.h"
+#include "QuibarGlifoWidget.h"
+#include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
 #include "Components/Button.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -48,7 +51,12 @@ void UQuibarCansadoWidget::NativeOnInitialized()
 	BotonReintentar = Boton;
 	Linea(Boton, 34.f);
 
-	Linea(QuibarUi::Texto(WidgetTree, TEXT("ESPACIO · ENTER · botón A"), 24, QuibarUi::Crema), 14.f);
+	{
+		UHorizontalBox* Ayuda = WidgetTree->ConstructWidget<UHorizontalBox>();
+		Ayuda->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, TEXT("ESPACIO · ENTER · "), 24, QuibarUi::Crema))->SetVerticalAlignment(VAlign_Center);
+		Ayuda->AddChildToHorizontalBox(UQuibarGlifoWidget::Crear(WidgetTree, EQuibarAccionUi::Aceptar, 0.8f, true))->SetVerticalAlignment(VAlign_Center);
+		Linea(Ayuda, 14.f);
+	}
 
 	QuibarUi::EnOverlay(Raiz, Tarjeta, HAlign_Center, VAlign_Center);
 }

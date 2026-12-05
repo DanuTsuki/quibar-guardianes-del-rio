@@ -49,6 +49,12 @@ public:
 	UPROPERTY() TObjectPtr<UTexture2D> TeclaEsc;
 	UPROPERTY() TObjectPtr<UTexture2D> MandoA;
 	UPROPERTY() TObjectPtr<UTexture2D> MandoB;
+	// Glifos generados (SourceArt/Glifos/generar_glifos.py): PlayStation y teclas de mover. Ver QuibarDispositivo.
+	UPROPERTY() TObjectPtr<UTexture2D> GlifoPSCruz;
+	UPROPERTY() TObjectPtr<UTexture2D> GlifoPSCirculo;
+	UPROPERTY() TObjectPtr<UTexture2D> GlifoCruceta;
+	UPROPERTY() TObjectPtr<UTexture2D> GlifoPSPalanca;	// stick izquierdo: "mover" con mando PlayStation
+	UPROPERTY() TObjectPtr<UTexture2D> GlifoFlechas;
 	UPROPERTY() TObjectPtr<UTexture2D> IconoAvanzar;
 	UPROPERTY() TObjectPtr<UTexture2D> IconoRepetir;
 

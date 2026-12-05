@@ -1,4 +1,7 @@
 #include "QuibarCortarRedWidget.h"
+#include "QuibarGlifoWidget.h"
+#include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
 
 #include "QuibarUiHelpers.h"
 #include "Components/VerticalBox.h"
@@ -43,7 +46,10 @@ void UQuibarCortarRedWidget::Construir()
 	SlotBarra->SetHorizontalAlignment(HAlign_Center);
 	SlotBarra->SetPadding(FMargin(0.f, 10.f, 0.f, 10.f));
 
-	UTextBlock* Ayuda = QuibarUi::Texto(WidgetTree, TEXT("Pulsa ESPACIO, ENTER o A rápido"), 26, QuibarUi::Crema);
+	UHorizontalBox* Ayuda = WidgetTree->ConstructWidget<UHorizontalBox>();
+	Ayuda->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, TEXT("Pulsa ESPACIO, ENTER o "), 26, QuibarUi::Crema))->SetVerticalAlignment(VAlign_Center);
+	Ayuda->AddChildToHorizontalBox(UQuibarGlifoWidget::Crear(WidgetTree, EQuibarAccionUi::Aceptar, 0.85f, true))->SetVerticalAlignment(VAlign_Center);	// A o X según el mando
+	Ayuda->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, TEXT(" rápido"), 26, QuibarUi::Crema))->SetVerticalAlignment(VAlign_Center);
 	Caja->AddChildToVerticalBox(Ayuda)->SetHorizontalAlignment(HAlign_Center);
 
 	Caja->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));

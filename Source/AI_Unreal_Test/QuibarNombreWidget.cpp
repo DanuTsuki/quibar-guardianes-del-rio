@@ -1,4 +1,5 @@
 #include "QuibarNombreWidget.h"
+#include "QuibarGlifoWidget.h"
 #include "QuibarFiltroNombres.h"
 #include "QuibarSelectorController.h"
 #include "QuibarUiHelpers.h"
@@ -215,11 +216,11 @@ void UQuibarNombreWidget::Construir()
 	auto Centrar = [](UHorizontalBoxSlot* S, float Izq) { S->SetVerticalAlignment(VAlign_Center); S->SetPadding(FMargin(Izq, 0.f, 0.f, 0.f)); };
 	Centrar(Ayuda->AddChildToHorizontalBox(QuibarUi::ImagenTam(WidgetTree, P->TeclaEspacio, 88.f, 34.f)), 0.f);
 	Centrar(Ayuda->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, TEXT("/"), 34, QuibarUi::Crema)), 8.f);
-	Centrar(Ayuda->AddChildToHorizontalBox(QuibarUi::ImagenTam(WidgetTree, P->MandoA, 38.f, 40.f)), 8.f);
+	Centrar(Ayuda->AddChildToHorizontalBox(UQuibarGlifoWidget::Crear(WidgetTree, EQuibarAccionUi::Aceptar, 1.f, true)), 8.f);
 	Centrar(Ayuda->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, TEXT("elegir letra"), 30, QuibarUi::Crema)), 12.f);
 	Centrar(Ayuda->AddChildToHorizontalBox(QuibarUi::ImagenTam(WidgetTree, P->TeclaEsc, 40.f, 38.f)), 40.f);
 	Centrar(Ayuda->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, TEXT("/"), 34, QuibarUi::Crema)), 8.f);
-	Centrar(Ayuda->AddChildToHorizontalBox(QuibarUi::ImagenTam(WidgetTree, P->MandoB, 38.f, 40.f)), 8.f);
+	Centrar(Ayuda->AddChildToHorizontalBox(UQuibarGlifoWidget::Crear(WidgetTree, EQuibarAccionUi::Volver, 1.f, true)), 8.f);
 	Centrar(Ayuda->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, TEXT("borrar"), 30, QuibarUi::Crema)), 12.f);
 	Centrar(Ayuda->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, TEXT("ENTER / START  =  ¡LISTO!"), 30, QuibarUi::Dorado)), 40.f);
 	AgregarFilaNombre(Contenido, Ayuda, 14.f);

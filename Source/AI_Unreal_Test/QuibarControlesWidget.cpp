@@ -1,4 +1,5 @@
 #include "QuibarControlesWidget.h"
+#include "QuibarGlifoWidget.h"
 #include "QuibarSelectorController.h"
 #include "QuibarUiHelpers.h"
 #include "QuibarUiPack.h"
@@ -27,7 +28,6 @@ void UQuibarControlesWidget::Construir()
 	{
 		return;
 	}
-	const UQuibarUiPack* P = UQuibarUiPack::Get();
 
 	UCanvasPanel* Fondo = WidgetTree->ConstructWidget<UCanvasPanel>();
 	WidgetTree->RootWidget = Fondo;
@@ -45,18 +45,39 @@ void UQuibarControlesWidget::Construir()
 		S->SetOffsets(FMargin(0.f));
 	}
 
-	// Panel "Controles de navegación" (opción C del pack): una sola imagen con las tres filas (mover / elegir / volver),
-	// arriba a la derecha, a la misma altura que el panel de mejores puntajes (la tarjeta del nivel va abajo al centro).
-	const float AnchoImg = 514.f;
-	const float AltoImg = 314.f;
-	UImage* Placa = WidgetTree->ConstructWidget<UImage>();
-	if (P->ControlesPanel)
+	// Panel "CONTROLES" (arriba a la derecha, a la altura del panel de mejores puntajes): tres filas glifo + acción.
+	// Los glifos cambian solos según el dispositivo en uso (teclado, Xbox, PlayStation), ver UQuibarGlifoWidget.
+	UBorder* Placa = QuibarUi::Panel(WidgetTree, FLinearColor(0.10f, 0.05f, 0.02f, 0.82f), 22.f, QuibarUi::Crema, 3.f);
+	Placa->SetPadding(FMargin(34.f, 22.f, 34.f, 26.f));
+	UVerticalBox* Filas = WidgetTree->ConstructWidget<UVerticalBox>();
+	Placa->SetContent(Filas);
 	{
-		FSlateBrush B;
-		B.SetResourceObject(P->ControlesPanel);
-		B.ImageSize = FVector2D(AnchoImg, AltoImg);
-		B.DrawAs = ESlateBrushDrawType::Image;
-		Placa->SetBrush(B);
+		UTextBlock* Titulo = QuibarUi::Texto(WidgetTree, TEXT("CONTROLES"), 34, QuibarUi::Dorado);
+		UVerticalBoxSlot* S = Filas->AddChildToVerticalBox(Titulo);
+		S->SetHorizontalAlignment(HAlign_Center);
+		S->SetPadding(FMargin(0.f, 0.f, 0.f, 12.f));
+	}
+	struct FFila { EQuibarAccionUi Accion; const TCHAR* Texto; };
+	const FFila Lista[] = {
+		{ EQuibarAccionUi::Mover, TEXT("MOVER") },
+		{ EQuibarAccionUi::Aceptar, TEXT("ELEGIR") },
+		{ EQuibarAccionUi::Volver, TEXT("VOLVER") },
+	};
+	for (const FFila& F : Lista)
+	{
+		UHorizontalBox* Fila = WidgetTree->ConstructWidget<UHorizontalBox>();
+		// Columna fija para el glifo (la barra espaciadora es más ancha que un botón): los textos quedan alineados.
+		USizeBox* Columna = WidgetTree->ConstructWidget<USizeBox>();
+		Columna->SetWidthOverride(150.f);
+		Columna->SetHeightOverride(64.f);
+		UOverlay* Centro = WidgetTree->ConstructWidget<UOverlay>();
+		Columna->AddChild(Centro);
+		QuibarUi::EnOverlay(Centro, UQuibarGlifoWidget::Crear(WidgetTree, F.Accion, 1.35f), HAlign_Center, VAlign_Center);
+		Fila->AddChildToHorizontalBox(Columna)->SetVerticalAlignment(VAlign_Center);
+		UHorizontalBoxSlot* ST = Fila->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, F.Texto, 36, QuibarUi::Crema, ETextJustify::Left));
+		ST->SetVerticalAlignment(VAlign_Center);
+		ST->SetPadding(FMargin(18.f, 0.f, 0.f, 0.f));
+		Filas->AddChildToVerticalBox(Fila)->SetPadding(FMargin(0.f, 6.f));
 	}
 	Placa->SetRenderTransformPivot(FVector2D(1.f, 0.f));
 	Placa->SetRenderOpacity(0.f);
@@ -67,7 +88,7 @@ void UQuibarControlesWidget::Construir()
 	S->SetAnchors(FAnchors(1.f, 0.f));
 	S->SetAlignment(FVector2D(1.f, 0.f));
 	S->SetPosition(FVector2D(-45.f, 125.f));	// misma altura que el panel de mejores puntajes (arriba a la izquierda)
-	S->SetSize(FVector2D(AnchoImg, AltoImg));
+	S->SetAutoSize(true);
 }
 
 void UQuibarControlesWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)

@@ -1,4 +1,5 @@
 #include "QuibarMisionWidget.h"
+#include "QuibarGlifoWidget.h"
 
 #include "QuibarPuntaje.h"
 #include "QuibarSaveGame.h"
@@ -176,11 +177,11 @@ void UQuibarMisionWidget::Construir()
 	Colocar(NuevaImagen(TEXT("Mision"), TEXT("T_Mision_BarraControles")), FVector2D(0.f, 1006.f), FVector2D(1920.f, 74.f));
 	NuevaTeclaControl(TEXT("ESPACIO"), 1050.f, 138.f, false, FLinearColor::White);
 	NuevoTexto(TEXT("/"), 26, FLinearColor(0.75f, 0.8f, 0.86f), ETextJustify::Center, FVector2D(1206.f, 1040.f), FVector2D(30.f, 34.f), FVector2D(0.5f, 0.5f));
-	NuevaTeclaControl(TEXT("A"), 1225.f, 36.f, true, FLinearColor(0.15f, 0.65f, 0.25f));
+	Colocar(UQuibarGlifoWidget::Crear(WidgetTree, EQuibarAccionUi::Aceptar, 0.95f, true), FVector2D(1224.f, 1021.f), FVector2D(38.f, 38.f));	// A o X según el mando
 	NuevoTexto(TEXT("JUGAR"), 24, TintaClara, ETextJustify::Left, FVector2D(1273.f, 1040.f), FVector2D(140.f, 34.f), FVector2D(0.f, 0.5f));
 	NuevaTeclaControl(TEXT("ESC"), 1463.f, 83.f, false, FLinearColor::White);
 	NuevoTexto(TEXT("/"), 26, FLinearColor(0.75f, 0.8f, 0.86f), ETextJustify::Center, FVector2D(1564.f, 1040.f), FVector2D(30.f, 34.f), FVector2D(0.5f, 0.5f));
-	NuevaTeclaControl(TEXT("B"), 1582.f, 36.f, true, FLinearColor(0.85f, 0.2f, 0.22f));
+	Colocar(UQuibarGlifoWidget::Crear(WidgetTree, EQuibarAccionUi::Volver, 0.95f, true), FVector2D(1581.f, 1021.f), FVector2D(38.f, 38.f));	// B o círculo
 	NuevoTexto(TEXT("VOLVER"), 24, TintaClara, ETextJustify::Left, FVector2D(1632.f, 1040.f), FVector2D(160.f, 34.f), FVector2D(0.f, 0.5f));
 
 	// Cuenta regresiva (sobre el lienzo, fuera del panel que se desvanece).
