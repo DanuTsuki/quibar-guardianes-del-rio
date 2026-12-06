@@ -114,7 +114,7 @@ EQuibarDispositivo QuibarDispositivo::Actual()
 	{
 		Cambiar(Inicial());
 	}
-	return Ultimo;
+	return QuibarDispositivoPriv::Ultimo;
 }
 
 EQuibarDispositivo QuibarDispositivo::MandoActual()
@@ -127,7 +127,7 @@ EQuibarDispositivo QuibarDispositivo::MandoActual()
 	}
 	if (bHuboMando)
 	{
-		return UltimoMando;
+		return QuibarDispositivoPriv::UltimoMando;
 	}
 	for (const TPair<int32, EQuibarDispositivo>& Par : MandosSdl)
 	{
