@@ -85,6 +85,8 @@ no leerlo entero.
 
 ## Compilar C++ con el editor abierto (procedimiento de Claude, 01-11-2026)
 
+**Atajo (07-12-2026):** `Tools/EditorQuibar.ps1 -Accion Reiniciar` hace los pasos 1–3 y espera al MCP; ver [AGENTS.md](../AGENTS.md) (sirve también para agy/Antigravity).
+
 **Claude debe hacer la compilación él mismo** (cerrar → compilar → abrir → servidor MCP); el usuario no tiene que hacer nada. Cada vez que se cambie C++ (`Source/AI_Unreal_Test/`):
 
 1. **Cerrar el editor guardando.** Los assets sucios (casi siempre `lvl2`) abren el diálogo "Guardar contenido"; se confirma con Enter:
@@ -100,13 +102,13 @@ no leerlo entero.
 2. **Compilar** (1–2 min; `Result: Succeeded` al final; filtrar la salida con `Select-String "error|Result"`):
    ```powershell
    & "C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" AI_Unreal_TestEditor Win64 Development `
-     -Project="C:\Users\ivanl\Desktop\ProyectoAngostura\AI_Unreal_Test.uproject" -WaitMutex -NoHotReload
+     -Project="C:\Users\ivanl\Desktop\Quibar_GitHub\AI_Unreal_Test.uproject" -WaitMutex -NoHotReload
    ```
    Si da error de include/clase sin definir, corregir y repetir; no abrir el editor con el módulo roto.
 3. **Abrir el editor y arrancar el servidor MCP en el mismo paso** (sin tocar la consola a mano; el MCP no arranca solo):
    ```powershell
    Start-Process "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
-     -ArgumentList '"C:\Users\ivanl\Desktop\ProyectoAngostura\AI_Unreal_Test.uproject"','/Game/lvl2','-ExecCmds="ModelContextProtocol.StartServer"'
+     -ArgumentList '"C:\Users\ivanl\Desktop\Quibar_GitHub\AI_Unreal_Test.uproject"','/Game/lvl2','-ExecCmds="ModelContextProtocol.StartServer"'
    Start-Sleep 100; Test-NetConnection 127.0.0.1 -Port 8000 -WarningAction SilentlyContinue | Select-Object TcpTestSucceeded
    ```
    Cuando `TcpTestSucceeded` es True las herramientas `mcp__unreal__*` vuelven a responder (`get_current_level` para comprobar). El editor puede abrir otro nivel: cargar `/Game/lvl2` con `SceneTools.load_level` (comprobar antes con `AssetTools.is_dirty` que el abierto no tenga cambios sin guardar).
@@ -119,7 +121,7 @@ No hay herramienta de importar FBX en `AssetTools`; se usa **`editor_toolset.too
 ```python
 res = execute_tool('editor_toolset.toolsets.static_mesh.StaticMeshTools.import_file', json.dumps({
   'folder_path': '/Game/Nivel2_Biobio', 'asset_name': 'SM_Nombre',
-  'source_file': 'C:/Users/ivanl/Desktop/ProyectoAngostura/carpeta/archivo.fbx',   # ruta absoluta con /
+  'source_file': 'C:/Users/ivanl/Desktop/Quibar_GitHub/carpeta/archivo.fbx',   # ruta absoluta con /
   'import_materials': False, 'import_textures': False, 'combine_meshes': True}))['returnValue']
 ```
 
