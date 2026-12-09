@@ -9,7 +9,7 @@ Idioma del equipo y del editor: **español**.
 - **Jugabilidad estilo Crash Bandicoot (26-10-2026, aprobado por el docente):** el jugador controla avance y movimiento lateral libre dentro de un pasillo con vallas (mando/teclado; táctil pendiente), salto. Ver docs/02.
 - **Decisión 24-10-2026 (prevalece lo que pide el profesor):** 3 corazones (cada tropiezo quita 1), tiempo límite (contra reloj), tabla de posiciones global por tiempo (pendiente). Al agotarse tiempo o vidas Quíbar se detiene cansado. Contador de elementos ambientales (piñas del pino; ya reemplazaron las gotas). Ver [docs/07_OBSERVACIONES_PROFESOR.md](docs/07_OBSERVACIONES_PROFESOR.md).
 - Sesiones de 2–3 min, reinicio automático por inactividad.
-- Textos desde `contenidos_educativos.json` junto al ejecutable (con textos por defecto si falta). **Pendiente de implementar.**
+- Datos curiosos (texto + imagen + crédito) desde `Contenidos/contenidos_educativos.json` + `Contenidos/imagenes/` junto al ejecutable (banco interno si falta o está roto; `registro_contenidos.txt` informa errores; guía para el personal en `Contenidos/LEEME.txt`). ✅ 08-12-2026. Los demás textos de UI siguen en el código.
 - Tipografía corporativa **Montserrat Bold/ExtraBold** (pendiente de importar).
 - Render kiosco: Forward Shading, sin Lumen/Nanite/VSM/Substrate, SM5. No reactivarlos.
 

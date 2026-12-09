@@ -9,3 +9,6 @@ Plugins/*/Intermediate/
 *.sln
 *.slnx
 nul
+
+# Lo escribe el juego al leer los contenidos editables
+Contenidos/registro_contenidos.txt

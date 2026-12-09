@@ -210,7 +210,7 @@ void UQuibarPantallaCargaWidget::Preparar(int32 Nivel, int32 IndiceDato, const F
 	TxtNombre->SetText(FText::FromString(D.Nombre));
 	TxtCientifico->SetText(FText::FromString(D.Cientifico));
 	TxtDato->SetText(FText::FromString(D.Texto));
-	TxtCredito->SetText(FText::FromString(FString(TEXT("Foto: ")) + D.Credito));
+	TxtCredito->SetText(D.Credito.IsEmpty() ? FText::GetEmpty() : FText::FromString(FString(TEXT("Foto: ")) + D.Credito));
 	if (UTexture2D* T = QuibarDatosCuriosos::CargarFoto(IndiceDato))
 	{
 		Foto->SetBrushFromTexture(T, true);

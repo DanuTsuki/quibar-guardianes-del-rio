@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "instrucciones": "Datos curiosos de las pantallas de carga. Ver LEEME.txt. Cada dato: nivel (1, 2 o 3), nombre, cientifico, dato (máx. 220 caracteres), imagen (archivo JPG o PNG dentro de la carpeta imagenes) y credito (autor o fuente de la imagen).",
+  "datos_curiosos": [
+    {
+      "nivel": 1,
+      "nombre": "Treile",
+      "cientifico": "Vanellus chilensis",
+      "dato": "Al treile también le dicen queltehue, tero y teruteru. ¡Distintos nombres para la misma ave!",
+      "imagen": "imagenes/01_treile.jpg",
+      "credito": "Universidad de Concepción · Flora y Fauna UdeC Chillán"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Treile",
+      "cientifico": "Vanellus chilensis",
+      "dato": "El treile avisa con fuertes gritos cuando detecta peligro. ¡Es como una alarma con plumas!",
+      "imagen": "imagenes/02_treile.jpg",
+      "credito": "Juan Carlos Gedda Ortiz · Foto Naturaleza"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Treile",
+      "cientifico": "Vanellus chilensis",
+      "dato": "Mamá y papá treile participan en el cuidado de sus polluelos. ¡La crianza es un trabajo en equipo!",
+      "imagen": "imagenes/03_treile.jpg",
+      "credito": "Leonardo Casadei · WikiAves WA7225909"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Coipo",
+      "cientifico": "Myocastor coypus",
+      "dato": "El coipo es el roedor más grande que vive en Chile. ¡Es un pariente de los ratones que sabe nadar!",
+      "imagen": "imagenes/04_coipo.jpg",
+      "credito": "Glauco Oliveira · EcoRegistros"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Coipo",
+      "cientifico": "Myocastor coypus",
+      "dato": "El coipo lleva un abrigo de dos capas de pelo: una larga por fuera y otra muy suave por dentro.",
+      "imagen": "imagenes/04_coipo.jpg",
+      "credito": "Glauco Oliveira · EcoRegistros"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Chingue",
+      "cientifico": "Conepatus chinga",
+      "dato": "El chingue puede soltar un líquido de olor muy fuerte cuando se siente amenazado. ¡Es su defensa olorosa!",
+      "imagen": "imagenes/05_chingue.jpg",
+      "credito": "Hernán Tolosa · EcoRegistros"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Chingue",
+      "cientifico": "Conepatus chinga",
+      "dato": "Mientras tú te preparas para dormir, el chingue suele salir a buscar comida.",
+      "imagen": "imagenes/05_chingue.jpg",
+      "credito": "Hernán Tolosa · EcoRegistros"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Choroy",
+      "cientifico": "Enicognathus leptorhynchus",
+      "dato": "Un árbol grande puede ser como un edificio para choroyes: varias parejas pueden tener sus nidos en él.",
+      "imagen": "imagenes/06_choroy.jpg",
+      "credito": "Gustavo Fernando Durán · EcoRegistros"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Pudú",
+      "cientifico": "Pudu puda",
+      "dato": "Los pudúes nacen con rayas y manchitas claras que van desapareciendo al crecer. ¡Su primer abrigo es diferente!",
+      "imagen": "imagenes/07_pudu.jpg",
+      "credito": "Lugares de Nieve · Fotografía de referencia"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Puma",
+      "cientifico": "Puma concolor",
+      "dato": "El puma puede ronronear, pero no puede rugir como un león. ¡Un felino grande con una sorpresa de gato!",
+      "imagen": "imagenes/08_puma.jpg",
+      "credito": "Sebastian Kennerknecht · Pumapix"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Lagartija tenue",
+      "cientifico": "Liolaemus tenuis",
+      "dato": "La lagartija tenue macho luce colores amarillos, verdes y azules. ¡Parece vestida para una fiesta!",
+      "imagen": "imagenes/09_lagartija_tenue.jpg",
+      "credito": "Leonardo Mondaca Lara · iNaturalist · CC BY NC"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Zorzal",
+      "cientifico": "Turdus falcklandii",
+      "dato": "El zorzal busca lombrices, caracoles y otros bocados en el pasto. ¡El jardín puede ser su comedor!",
+      "imagen": "imagenes/10_zorzal.jpg",
+      "credito": "Pajareros del Sur · Galería del zorzal"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Bandurria",
+      "cientifico": "Theristicus melanopis",
+      "dato": "La bandurria come lombrices e insectos. Con su largo pico curvo busca comida entre el pasto.",
+      "imagen": "imagenes/11_bandurria.jpg",
+      "credito": "iNaturalist · Guía Chile Backroads Trip"
+    },
+    {
+      "nivel": 1,
+      "nombre": "Pato cortacorrientes",
+      "cientifico": "Merganetta armata",
+      "dato": "El pato cortacorrientes puede nadar contra la corriente del río. ¡Un pequeño campeón del agua!",
+      "imagen": "imagenes/12_pato_cortacorrientes.jpg",
+      "credito": "Fundación Caburé í · Pato de los torrentes"
+    },
+    {
+      "nivel": 2,
+      "nombre": "Pocha de los lagos",
+      "cientifico": "Cheirodon galusdae",
+      "dato": "La pocha mide unos 4 a 7 centímetros cuando es adulta. ¡Puede ser más corta que un lápiz de colores!",
+      "imagen": "imagenes/13_pocha_de_los_lagos.jpg",
+      "credito": "K. Busse · FishBase"
+    },
+    {
+      "nivel": 2,
+      "nombre": "Pocha de los lagos",
+      "cientifico": "Cheirodon galusdae",
+      "dato": "Si dividieras el largo de una pocha en cuatro partes iguales, su cabeza ocuparía casi una.",
+      "imagen": "imagenes/13_pocha_de_los_lagos.jpg",
+      "credito": "K. Busse · FishBase"
+    },
+    {
+      "nivel": 2,
+      "nombre": "Pocha de los lagos",
+      "cientifico": "Cheirodon galusdae",
+      "dato": "La pocha tiene una pequeña aleta extra en el lomo, detrás de su primera aleta dorsal.",
+      "imagen": "imagenes/13_pocha_de_los_lagos.jpg",
+      "credito": "K. Busse · FishBase"
+    },
+    {
+      "nivel": 2,
+      "nombre": "Perca criolla",
+      "cientifico": "Percichthys trucha",
+      "dato": "La perca criolla puede medir hasta 45 centímetros. ¡Más que una regla escolar de 30 centímetros!",
+      "imagen": "imagenes/14_perca_criolla.jpg",
+      "credito": "Proyecto Arrecife · Perca"
+    },
+    {
+      "nivel": 2,
+      "nombre": "Perca criolla",
+      "cientifico": "Percichthys trucha",
+      "dato": "La perca criolla también se llama trucha del país. ¡Un mismo pez puede tener varios nombres!",
+      "imagen": "imagenes/14_perca_criolla.jpg",
+      "credito": "Proyecto Arrecife · Perca"
+    },
+    {
+      "nivel": 2,
+      "nombre": "Carmelita de Concepción",
+      "cientifico": "Percilia irwini",
+      "dato": "La carmelita de Concepción puede medir unos 7 centímetros. ¡Otro pequeño habitante del río!",
+      "imagen": "imagenes/15_carmelita_de_concepcion.jpg",
+      "credito": "Noticias UdeC · Carmelita de Concepción"
+    },
+    {
+      "nivel": 2,
+      "nombre": "Carmelita de Concepción",
+      "cientifico": "Percilia irwini",
+      "dato": "Para la carmelita de Concepción, los insectos y pequeños crustáceos forman parte del menú.",
+      "imagen": "imagenes/15_carmelita_de_concepcion.jpg",
+      "credito": "Noticias UdeC · Carmelita de Concepción"
+    },
+    {
+      "nivel": 2,
+      "nombre": "Perca criolla",
+      "cientifico": "Percichthys trucha",
+      "dato": "La perca criolla encuentra comida cerca del fondo: puede comer larvas de insectos, moluscos y crustáceos.",
+      "imagen": "imagenes/14_perca_criolla.jpg",
+      "credito": "Proyecto Arrecife · Perca"
+    },
+    {
+      "nivel": 2,
+      "nombre": "Puye",
+      "cientifico": "Galaxias maculatus",
+      "dato": "El puye es un pez sin escamas. ¡No todos los peces llevan la misma armadura!",
+      "imagen": "imagenes/16_puye.jpg",
+      "credito": "Paddy Ryan · Fishes of Australia"
+    },
+    {
+      "nivel": 2,
+      "nombre": "Bagrecito",
+      "cientifico": "Trichomycterus areolatus",
+      "dato": "El bagrecito tiene tres pares de bigotes llamados barbillas. ¡Son seis bigotes en un pez pequeño!",
+      "imagen": "imagenes/17_bagrecito.jpg",
+      "credito": "Matías Ossandón Allende · Foto Naturaleza"
+    },
+    {
+      "nivel": 3,
+      "nombre": "Loica",
+      "cientifico": "Leistes loyca",
+      "dato": "La loica esconde su nido de pasto seco en el suelo, entre la hierba alta. ¡No todos los nidos están en los árboles!",
+      "imagen": "imagenes/18_loica.jpg",
+      "credito": "Revista Endémico · El color en la naturaleza"
+    },
+    {
+      "nivel": 3,
+      "nombre": "Loica",
+      "cientifico": "Leistes loyca",
+      "dato": "Las loicas adultas llevan comida a sus polluelos. ¡En esta foto, una cría recibe su bocado!",
+      "imagen": "imagenes/19_loica.jpg",
+      "credito": "Arturo Hernández Sallés · Foto Naturaleza"
+    },
+    {
+      "nivel": 3,
+      "nombre": "Loica",
+      "cientifico": "Leistes loyca",
+      "dato": "La loica macho tiene el pecho rojo intenso. La hembra luce colores más suaves.",
+      "imagen": "imagenes/20_loica.jpg",
+      "credito": "Estancia Los Potreros · The Loica"
+    },
+    {
+      "nivel": 3,
+      "nombre": "Loica",
+      "cientifico": "Leistes loyca",
+      "dato": "La loica macho suele cantar desde un lugar elevado. ¡Como si tuviera su propio escenario!",
+      "imagen": "imagenes/21_loica.jpg",
+      "credito": "Analía Gonzalez · EcoRegistros 289133"
+    },
+    {
+      "nivel": 3,
+      "nombre": "Loica",
+      "cientifico": "Leistes loyca",
+      "dato": "En invierno, las loicas pueden reunirse en grandes bandadas. ¡Una multitud de vecinos con plumas!",
+      "imagen": "imagenes/22_loica.jpg",
+      "credito": "Guillermo Marcaida · EcoRegistros 85783"
+    },
+    {
+      "nivel": 3,
+      "nombre": "Coihue",
+      "cientifico": "Nothofagus dombeyi",
+      "dato": "El coihue puede alcanzar 40 metros de altura. ¡Más alto que muchos edificios!",
+      "imagen": "imagenes/23_coihue.jpg",
+      "credito": "Geoparque Kütralkura · Coihue"
+    },
+    {
+      "nivel": 3,
+      "nombre": "Roble",
+      "cientifico": "Nothofagus obliqua",
+      "dato": "El roble pierde sus hojas durante parte del año. ¡Un árbol sin hojas no siempre está muerto!",
+      "imagen": "imagenes/24_roble.jpg",
+      "credito": "Mónica Mermóz · SIB Argentina"
+    },
+    {
+      "nivel": 3,
+      "nombre": "Chilco",
+      "cientifico": "Fuchsia magellanica",
+      "dato": "Las aves que comen frutos del chilco ayudan a llevar sus semillas a otros lugares. ¡Pequeñas repartidoras!",
+      "imagen": "imagenes/25_chilco.jpg",
+      "credito": "Andreas y Angelika Photography"
+    },
+    {
+      "nivel": 3,
+      "nombre": "Chercán",
+      "cientifico": "Troglodytes musculus",
+      "dato": "El chercán puede hacer su nido en huecos de árboles y hasta en rincones de construcciones. ¡Un experto en encontrar casa!",
+      "imagen": "imagenes/26_chercan.jpg",
+      "credito": "Ladera Sur · Nidificación en árboles muertos"
+    },
+    {
+      "nivel": 3,
+      "nombre": "Carpintero negro",
+      "cientifico": "Campephilus magellanicus",
+      "dato": "El carpintero negro abre huecos en los árboles. Después, otras aves y pequeños mamíferos pueden usarlos. ¡Un constructor del bosque!",
+      "imagen": "imagenes/27_carpintero_negro.jpg",
+      "credito": "Anderson Vasquez · Behance"
+    },
+    {
+      "nivel": 3,
+      "nombre": "Carpintero negro",
+      "cientifico": "Campephilus magellanicus",
+      "dato": "El carpintero negro macho tiene la cabeza roja. La hembra tiene la cabeza principalmente negra y un copete más largo.",
+      "imagen": "imagenes/28_carpintero_negro.jpg",
+      "credito": "Alec Earnshaw · FotosAves"
+    }
+  ]
+}

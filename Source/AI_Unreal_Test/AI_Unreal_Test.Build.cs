@@ -11,7 +11,20 @@ public class AI_Unreal_Test : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "UMG", "Slate", "SlateCore" });
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "MeshDescription", "StaticMeshDescription", "ApplicationCore", "InputDevice" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "MeshDescription", "StaticMeshDescription", "ApplicationCore", "InputDevice", "Json" });
+
+		// Contenidos editables por el personal (datos curiosos + imágenes): se copian al build empaquetado tal cual,
+		// fuera del .pak, para que se puedan cambiar sin recompilar. Ver QuibarDatosCuriosos y Contenidos/LEEME.txt.
+		string Contenidos = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "Contenidos"));
+		if (Directory.Exists(Contenidos))
+		{
+			foreach (string Archivo in Directory.GetFiles(Contenidos, "*", SearchOption.AllDirectories))
+			{
+				if (Path.GetFileName(Archivo) == "registro_contenidos.txt") continue;
+				string Relativo = Archivo.Substring(Contenidos.Length).TrimStart('\\', '/').Replace('\\', '/');
+				RuntimeDependencies.Add("$(ProjectDir)/Contenidos/" + Relativo, StagedFileType.NonUFS);
+			}
+		}
 
 		// SDL3 (licencia zlib): lee PS4, PS5 y otros mandos que no son XInput. Ver QuibarMandos.
 		string Sdl = Path.Combine(ModuleDirectory, "..", "ThirdParty", "SDL3Quibar");

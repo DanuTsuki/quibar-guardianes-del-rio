@@ -1,0 +1,41 @@
+QUÍBAR Y SUS AVENTURAS — CONTENIDOS EDITABLES
+=============================================
+
+Esta carpeta guarda los "¿Sabías que...?" que aparecen en las pantallas de carga del juego,
+con la imagen de cada especie. Se pueden cambiar sin reinstalar ni recompilar el juego.
+
+Archivos
+--------
+  contenidos_educativos.json   La lista de datos curiosos (se edita con el Bloc de notas).
+  imagenes\                    Las imágenes de cada dato (JPG o PNG).
+  registro_contenidos.txt      Lo escribe el juego: dice si el archivo se leyó bien o qué falló.
+
+Cómo agregar o cambiar un dato curioso
+--------------------------------------
+1. Haga una copia de respaldo de contenidos_educativos.json (por ejemplo, en una carpeta "respaldos").
+2. Copie la imagen nueva en la carpeta imagenes (JPG o PNG). El recuadro de la tarjeta es CUADRADO:
+   recorte la foto a un cuadrado de unos 512 x 512 píxeles con el animal o planta completo al centro
+   (si no es cuadrada, el juego corta los costados o arriba y abajo).
+3. Abra contenidos_educativos.json con el Bloc de notas y copie un bloque completo, por ejemplo:
+
+    {
+      "nivel": 1,
+      "nombre": "Huemul",
+      "cientifico": "Hippocamelus bisulcus",
+      "dato": "Texto corto para niños (máximo 220 caracteres).",
+      "imagen": "imagenes/29_huemul.jpg",
+      "credito": "Autor de la foto · sitio de origen"
+    },
+
+   - nivel: 1 = caminata al mirador, 2 = río Biobío, 3 = bosque y represa.
+   - Entre un bloque y el siguiente va una coma; después del último bloque, no.
+   - Guarde el archivo con codificación UTF-8 (en el Bloc de notas: Guardar como > Codificación: UTF-8).
+4. El cambio se ve en la siguiente partida (o al reiniciar el juego).
+5. Abra registro_contenidos.txt: debe decir "OK" y cuántos datos se cargaron. Si un dato tiene un
+   problema (falta el nivel, el texto es muy largo, no se encuentra la imagen) aparece ahí y ese dato se omite.
+
+Si algo sale mal
+----------------
+Si el archivo falta o tiene un error de formato, el juego sigue funcionando con los datos curiosos
+originales y lo anota en registro_contenidos.txt. Para volver atrás, reponga la copia de respaldo.
+Si una imagen no se encuentra, el dato se muestra con la foto original (o sin imagen si es un dato nuevo).

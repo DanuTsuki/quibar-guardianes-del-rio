@@ -25,7 +25,7 @@ Fuente del plan completo: `PLAN_DE_ACCION.md` (fases 0–6 y bitácora). Aquí s
 2. **Meta y zona de la Pocha**: trigger en el mirador, acción "Liberar", fin del recorrido (hoy el personaje sigue corriendo al final del spline).
 3. **Máquina de estados** de un solo botón: Inicio (attract) → Carrera → Pocha → Resultados → Reinicio; temporizador de inactividad.
 4. **Entrada de un solo botón** para el kiosco: definir gesto/botón para cambiar de carril (o simplificar a salto + auto-carril) con el cliente.
-5. **JSON** `contenidos_educativos.json` junto al `.exe` + plan B de textos por defecto + README para el personal (Fase 3).
+5. ✅ **JSON** de datos curiosos (08-12-2026): `Contenidos/contenidos_educativos.json` + `Contenidos/imagenes/`, plan B = banco interno, `Contenidos/LEEME.txt` para el personal. Falta: llevar al JSON los demás textos (misión, fin de nivel) si el cliente lo pide.
 6. **Pantallas UMG**: inicio, ficha de la Pocha, resultados (mostrar `Elementos`), todo con tamaños grandes.
 7. **Tipografía Montserrat Bold/ExtraBold**: importar el `.ttf` (idealmente el corporativo) y asignarlo en `WBP_HUD` y demás UI.
 8. **Audio** mínimo (salto, recolección, agua, música).
