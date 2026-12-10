@@ -39,3 +39,12 @@ Si algo sale mal
 Si el archivo falta o tiene un error de formato, el juego sigue funcionando con los datos curiosos
 originales y lo anota en registro_contenidos.txt. Para volver atrás, reponga la copia de respaldo.
 Si una imagen no se encuentra, el dato se muestra con la foto original (o sin imagen si es un dato nuevo).
+
+Volumen del sonido
+------------------
+Si en este computador el juego se oye muy fuerte o muy suave, ajústelo desde el mismo juego:
+en la pantalla de elegir nivel pulse TAB (teclado) o Y / triángulo (mando) para abrir AJUSTES DE SONIDO.
+Hay cinco barras: GENERAL, MÚSICA, AMBIENTE (río, agua, grillos), EFECTOS e INTERFAZ (botones y teclado).
+Use las flechas o los botones − y + (también con el ratón o tocando la pantalla). Se oye el cambio al instante.
+Al pulsar ¡LISTO! (o ESC / B) queda guardado en este computador y se conserva aunque se cierre el juego
+o se apague el equipo. RESTABLECER vuelve todo al volumen original.

@@ -1,6 +1,7 @@
 #include "QuibarAudioSubsystem.h"
 
 #include "QuibarBancoSonidos.h"
+#include "QuibarAjustesAudioSave.h"
 #include "Components/AudioComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -54,6 +55,62 @@ namespace
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+
+const TCHAR* UQuibarAudioSubsystem::SlotAjustes = TEXT("Quibar_AjustesAudio");
+
+void UQuibarAudioSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	// Volúmenes que el personal dejó en este PC (sobreviven a cerrar el juego o apagar el equipo).
+	if (UGameplayStatics::DoesSaveGameExist(SlotAjustes, 0))
+	{
+		if (const UQuibarAjustesAudioSave* Guardado = Cast<UQuibarAjustesAudioSave>(UGameplayStatics::LoadGameFromSlot(SlotAjustes, 0)))
+		{
+			Ajustes = Guardado->Ajustes;
+			UE_LOG(LogQuibarAudio, Log, TEXT("Ajustes de sonido cargados: general %.0f%%, música %.0f%%, ambiente %.0f%%, efectos %.0f%%, interfaz %.0f%%"),
+				Ajustes.General * 100.f, Ajustes.Musica * 100.f, Ajustes.Ambiente * 100.f, Ajustes.Efectos * 100.f, Ajustes.Interfaz * 100.f);
+		}
+	}
+}
+
+void UQuibarAudioSubsystem::FijarVolumen(EQuibarCanalAudio Canal, float Valor)
+{
+	Ajustes.Valor(Canal) = FMath::Clamp(Valor, 0.f, 1.f);
+	AplicarVolumenesCanales();
+}
+
+void UQuibarAudioSubsystem::AplicarVolumenesCanales()
+{
+	// Mínimo audible-cero en vez de 0 exacto: un bucle con volumen 0 puede virtualizarse y no volver al subirlo.
+	const float FMusica = FMath::Max(Factor(EQuibarCanalAudio::Musica), 0.0001f);
+	const float FAmbiente = FMath::Max(Factor(EQuibarCanalAudio::Ambiente), 0.0001f);
+	for (int32 i = 0; i < 2; ++i)
+	{
+		if (CanalesMusica[i]) { CanalesMusica[i]->SetVolumeMultiplier(VolumenBaseMusica[i] * FMusica); }
+		if (CanalesAmbiente[i]) { CanalesAmbiente[i]->SetVolumeMultiplier(VolumenBaseAmbiente[i] * FAmbiente); }
+	}
+}
+
+void UQuibarAudioSubsystem::GuardarAjustes()
+{
+	UQuibarAjustesAudioSave* Guardado = Cast<UQuibarAjustesAudioSave>(UGameplayStatics::CreateSaveGameObject(UQuibarAjustesAudioSave::StaticClass()));
+	if (!Guardado)
+	{
+		return;
+	}
+	Guardado->Ajustes = Ajustes;
+	const bool bOk = UGameplayStatics::SaveGameToSlot(Guardado, SlotAjustes, 0);
+	UE_LOG(LogQuibarAudio, Log, TEXT("Ajustes de sonido %s (general %.0f%%, música %.0f%%, ambiente %.0f%%, efectos %.0f%%, interfaz %.0f%%)"),
+		bOk ? TEXT("guardados") : TEXT("NO se pudieron guardar"), Ajustes.General * 100.f, Ajustes.Musica * 100.f,
+		Ajustes.Ambiente * 100.f, Ajustes.Efectos * 100.f, Ajustes.Interfaz * 100.f);
+}
+
+void UQuibarAudioSubsystem::RestablecerAjustes()
+{
+	Ajustes = FQuibarAjustesAudio();
+	AplicarVolumenesCanales();
+	GuardarAjustes();
+}
 
 void UQuibarAudioSubsystem::Deinitialize()
 {
@@ -137,7 +194,12 @@ void UQuibarAudioSubsystem::ReproducirSFX(EQuibarSonido Sonido)
 		}
 	}
 
-	UAudioComponent* AC = UGameplayStatics::CreateSound2D(GetGameInstance(), Toma, Entrada->Volumen, Tono,
+	const float Volumen = Entrada->Volumen * Factor(EsSonidoUI(Sonido) ? EQuibarCanalAudio::Interfaz : EQuibarCanalAudio::Efectos);
+	if (Volumen <= 0.f)
+	{
+		return;
+	}
+	UAudioComponent* AC = UGameplayStatics::CreateSound2D(GetGameInstance(), Toma, Volumen, Tono,
 		0.f, Concurrencia, false, true);
 	if (!AC)
 	{
@@ -178,7 +240,7 @@ int32 UQuibarAudioSubsystem::ObtenerPasoCombo(EQuibarSonido Sonido) const
 // --- Música y ambiente -----------------------------------------------------------------------------------------
 
 void UQuibarAudioSubsystem::CruzarPistas(TObjectPtr<UAudioComponent> (&Canales)[2], int32& Activo,
-	const FQuibarEntradaPista* Entrada, USoundClass* Clase, float Fundido)
+	const FQuibarEntradaPista* Entrada, USoundClass* Clase, float Fundido, float (&VolumenBase)[2], float FactorUsuario)
 {
 	// Saliente: se apaga con fundido (FadeOut detiene el componente al terminar).
 	if (UAudioComponent* Saliente = Canales[Activo]; Saliente && Saliente->IsPlaying())
@@ -203,7 +265,8 @@ void UQuibarAudioSubsystem::CruzarPistas(TObjectPtr<UAudioComponent> (&Canales)[
 	Canal->Stop();
 	Canal->SetSound(Entrada->Sonido);
 	Canal->SoundClassOverride = Clase;
-	Canal->SetVolumeMultiplier(Entrada->Volumen);
+	VolumenBase[Activo] = Entrada->Volumen;
+	Canal->SetVolumeMultiplier(Entrada->Volumen * FMath::Max(FactorUsuario, 0.0001f));
 	Fundido > 0.f ? Canal->FadeIn(Fundido, 1.f) : Canal->Play();
 }
 
@@ -219,7 +282,7 @@ void UQuibarAudioSubsystem::CambiarMusica(EQuibarMusica Pista, float Fundido)
 		return;
 	}
 	const float F = Fundido < 0.f ? Banco->FundidoMusica : Fundido;
-	CruzarPistas(CanalesMusica, MusicaActiva, Banco->Musica.Find(Pista), Banco->ClaseMusica, F);
+	CruzarPistas(CanalesMusica, MusicaActiva, Banco->Musica.Find(Pista), Banco->ClaseMusica, F, VolumenBaseMusica, Factor(EQuibarCanalAudio::Musica));
 	MusicaActual = Pista;
 	bMusicaAtenuada = false;
 	UE_LOG(LogQuibarAudio, Log, TEXT("Música -> %s (fundido %.2f s)"), *NombreEnum(Pista), F);
@@ -237,7 +300,7 @@ void UQuibarAudioSubsystem::CambiarAmbiente(EQuibarAmbiente Ambiente, float Fund
 		return;
 	}
 	const float F = Fundido < 0.f ? Banco->FundidoAmbiente : Fundido;
-	CruzarPistas(CanalesAmbiente, AmbienteActivo, Banco->Ambientes.Find(Ambiente), Banco->ClaseSFX, F);
+	CruzarPistas(CanalesAmbiente, AmbienteActivo, Banco->Ambientes.Find(Ambiente), Banco->ClaseSFX, F, VolumenBaseAmbiente, Factor(EQuibarCanalAudio::Ambiente));
 	AmbienteActual = Ambiente;
 }
 

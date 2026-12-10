@@ -119,6 +119,7 @@ Retirado: `WBP_Puzzle_Timing` y `BP_CompuertaPuzzle` quedan sin uso; sus 2 insta
 | `AC_Temporizador` | ⬜ | Cuenta regresiva por dificultad, bonus/penalización, dispatcher `OnTiempoAgotado` y `OnTick`. |
 | `AC_Ranking` + `SG_Ranking` | ⬜ | Tabla global persistente: guardar, ordenar por tiempo, top N por dificultad, reset oculto. |
 | `UQuibarAudioSubsystem` (C++) | ✅ | Reemplaza a `BFL_Audio`. `ReproducirSFX(EQuibarSonido)` (variación de tono, combo de tono, concurrencia), `CambiarMusica`/`CambiarAmbiente` con fundido cruzado de dos canales, `AcentoMusical` (jingle con la música atenuada). Consola `Quibar.Audio.*`. |
+| `UQuibarAjustesSonidoWidget` (C++) + `UQuibarAjustesAudioSave` | ✅ | Pantalla AJUSTES DE SONIDO del selector (TAB / Y / triángulo, o `Quibar.Ajustes`): 5 volúmenes (general, música, ambiente, efectos, interfaz) que aplica `UQuibarAudioSubsystem::FijarVolumen` y guarda en el PC (`Quibar_AjustesAudio`); se cargan al iniciar el juego. |
 | `UQuibarAudioEventos` (C++) | ✅ | Música y ambiente por mapa (`ConfigDeNivel`) y, en los tres niveles, efectos leídos del Game Instance y del jugador (recolectables, vidas, urgencia/tic-tac, salto, pasos, brazadas, tropiezo del corredor). Los eventos propios de cada nivel los disparan sus clases C++ (nadador, trampas, tubo, red, tronco, nido, meta). No toca Blueprints. |
 | `DA_BancoSonidos` (`UQuibarBancoSonidos`) | ✅ | `/Game/Quibar/Audio`: qué archivo suena en cada evento/pista, volúmenes y tiempos. Cambiar un sonido = editar solo este asset. |
 | `SC_Musica`/`SC_SFX`/`SC_UI`, `SM_QuibarBase`, `SCon_Rapidos` | ✅ | Clases de sonido, mezcla base del kiosco y concurrencia (máx. 3) de efectos rápidos. Se crean/actualizan con `Quibar.Audio.CrearAssets`. |
@@ -219,7 +220,7 @@ Nivel separado `/Game/lvl2`; assets en `Content/Nivel2_Biobio`. Ver bitácora en
 
 ## Plataformas de la sala a pie (03-11-2026, rehechas según el croquis del cliente)
 
-Recorrido en 3 pisos dentro de la sala de lvl2 (carpeta `Angostura_Level2/Sala`, actores `N2_P01..P22`). Quíbar sale por el extremo derecho del tubo verde y cae al pozo (`TargetPoint_3` = (-3900, 0, -1500)).
+Recorrido en 3 pisos dentro de la sala de lvl2 (carpeta `Angostura_Level2/Sala`, actores `N2_P01..P22`). Quíbar sale por la boca del tubo verde sobre la plataforma `N2_P00` (`TargetPoint_3` = (-4350, 0, -1580)). La sala vieja (`StaticMeshActor_38`) está bajada 100000 en Z, sin uso; el piso de la sala es el bloqueo invisible `N2_Sala_PisoInvisible` (`QuibarBloqueo_8`, cara superior en z -1939): pisarlo es caída (10-12-2026).
 
 - **Piso 1 (hacia la derecha, z≈-1100):** ascensor 1 (x -3500, sube de -1850 a -1190) → escalonada fija → **plataforma eléctrica 1** → pasarela fija → **plataforma eléctrica 2** → isla → ascensor 2 (x 1200, sube de -1000 a -100).
 - **Piso 2 (hacia la izquierda, z≈0):** cinta, pasarela, isla, escalonada, pasarela, isla (todas fijas, huecos de ~150 cm) → ascensor 3 (x -4300, sube de 80 a 780).

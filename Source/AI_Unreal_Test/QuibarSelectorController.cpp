@@ -1,5 +1,6 @@
 #include "QuibarSelectorController.h"
 #include "QuibarAudioSubsystem.h"
+#include "QuibarAjustesSonidoWidget.h"
 
 #include "Camera/CameraActor.h"
 #include "Engine/PointLight.h"
@@ -10,6 +11,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 #include "CollisionQueryParams.h"
 #include "Engine/StaticMeshActor.h"
 #include "Components/StaticMeshComponent.h"
@@ -289,8 +291,15 @@ void AQuibarSelectorController::PlayerTick(float DeltaTime)
 	}
 
 	// En la pantalla de nombre la entrada la lleva ese widget (modo solo UI).
-	if (Fase != EFaseSelector::Cargando && Fase != EFaseSelector::Nombre && !UQuibarTransicionBase::EstaOcupada())
+	if (Fase != EFaseSelector::Cargando && Fase != EFaseSelector::Nombre && !PantallaAjustes && !UQuibarTransicionBase::EstaOcupada())
 	{
+		// Ajustes de sonido (para el personal del kiosco): TAB en el teclado, Y / triángulo en el mando.
+		if ((Fase == EFaseSelector::Niveles || Fase == EFaseSelector::Dificultad)
+			&& (WasInputKeyJustPressed(EKeys::Tab) || WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top)))
+		{
+			AbrirAjustes();
+			return;
+		}
 		const bool bIzq = WasInputKeyJustPressed(EKeys::Left) || WasInputKeyJustPressed(EKeys::A)
 			|| WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left);
 		const bool bDer = WasInputKeyJustPressed(EKeys::Right) || WasInputKeyJustPressed(EKeys::D)
@@ -544,6 +553,44 @@ void AQuibarSelectorController::AvanzarDePanoramica()
 	Modo.SetWidgetToFocus(PantallaNombre->TakeWidget());
 	Modo.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	SetInputMode(Modo);
+	bShowMouseCursor = false;
+}
+
+void AQuibarSelectorController::AbrirAjustes()
+{
+	if (PantallaAjustes)
+	{
+		return;
+	}
+	PantallaAjustes = CreateWidget<UQuibarAjustesSonidoWidget>(this, UQuibarAjustesSonidoWidget::StaticClass());
+	if (!PantallaAjustes)
+	{
+		return;
+	}
+	SonarUI(EQuibarSonido::UI_Confirmar);
+	PantallaAjustes->OnCerrado.AddUObject(this, &AQuibarSelectorController::CerrarAjustes);
+	PantallaAjustes->AddToViewport(70);
+	FInputModeUIOnly Modo;
+	Modo.SetWidgetToFocus(PantallaAjustes->TakeWidget());
+	Modo.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	SetInputMode(Modo);
+	bShowMouseCursor = true;	// también se ajusta con el ratón o tocando la pantalla
+}
+
+static FAutoConsoleCommandWithWorld GCmdQuibarAjustes(TEXT("Quibar.Ajustes"),
+	TEXT("Abre la pantalla AJUSTES DE SONIDO del selector (lvl_selector)."),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* Mundo)
+	{
+		if (AQuibarSelectorController* C = Mundo ? Cast<AQuibarSelectorController>(Mundo->GetFirstPlayerController()) : nullptr)
+		{
+			C->AbrirAjustes();
+		}
+	}));
+
+void AQuibarSelectorController::CerrarAjustes()
+{
+	PantallaAjustes = nullptr;	// el widget ya guardó y se quitó solo
+	SetInputMode(FInputModeGameOnly());
 	bShowMouseCursor = false;
 }
 

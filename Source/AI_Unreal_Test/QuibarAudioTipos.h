@@ -111,6 +111,43 @@ enum class EQuibarAmbiente : uint8
 	Agua,
 };
 
+/** Canales de volumen que el personal ajusta en la pantalla de ajustes (se guardan en el PC). */
+UENUM(BlueprintType)
+enum class EQuibarCanalAudio : uint8
+{
+	General,
+	Musica,
+	Ambiente,
+	Efectos,
+	Interfaz,
+};
+
+/** Volúmenes del usuario, 0–1 (1 = la mezcla de fábrica). Se multiplican sobre los volúmenes del banco. */
+USTRUCT(BlueprintType)
+struct FQuibarAjustesAudio
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ajustes") float General = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ajustes") float Musica = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ajustes") float Ambiente = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ajustes") float Efectos = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ajustes") float Interfaz = 1.f;
+
+	float& Valor(EQuibarCanalAudio Canal)
+	{
+		switch (Canal)
+		{
+		case EQuibarCanalAudio::Musica: return Musica;
+		case EQuibarCanalAudio::Ambiente: return Ambiente;
+		case EQuibarCanalAudio::Efectos: return Efectos;
+		case EQuibarCanalAudio::Interfaz: return Interfaz;
+		default: return General;
+		}
+	}
+	float Valor(EQuibarCanalAudio Canal) const { return const_cast<FQuibarAjustesAudio*>(this)->Valor(Canal); }
+};
+
 /** Un efecto de sonido del banco. */
 USTRUCT(BlueprintType)
 struct FQuibarEntradaSonido

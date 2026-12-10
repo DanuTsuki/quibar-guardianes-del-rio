@@ -79,6 +79,28 @@ void UQuibarControlesWidget::Construir()
 		ST->SetPadding(FMargin(18.f, 0.f, 0.f, 0.f));
 		Filas->AddChildToVerticalBox(Fila)->SetPadding(FMargin(0.f, 6.f));
 	}
+	// Fila AJUSTES: tecla dibujada como placa con texto (el pack no trae glifo de TAB / Y / triángulo).
+	{
+		UHorizontalBox* Fila = WidgetTree->ConstructWidget<UHorizontalBox>();
+		USizeBox* Columna = WidgetTree->ConstructWidget<USizeBox>();
+		Columna->SetWidthOverride(150.f);
+		Columna->SetHeightOverride(64.f);
+		UOverlay* Centro = WidgetTree->ConstructWidget<UOverlay>();
+		Columna->AddChild(Centro);
+		UBorder* Tecla = QuibarUi::Panel(WidgetTree, FLinearColor(0.93f, 0.9f, 0.82f, 1.f), 8.f, QuibarUi::Contorno, 2.f);
+		Tecla->SetPadding(FMargin(12.f, 2.f));
+		Tecla->SetHorizontalAlignment(HAlign_Center);
+		Tecla->SetVerticalAlignment(VAlign_Center);
+		TeclaAjustes = QuibarUi::Texto(WidgetTree, TEXT("TAB"), 24, QuibarUi::Contorno);
+		TeclaAjustes->SetShadowOffset(FVector2D::ZeroVector);
+		Tecla->SetContent(TeclaAjustes);
+		QuibarUi::EnOverlay(Centro, Tecla, HAlign_Center, VAlign_Center);
+		Fila->AddChildToHorizontalBox(Columna)->SetVerticalAlignment(VAlign_Center);
+		UHorizontalBoxSlot* ST = Fila->AddChildToHorizontalBox(QuibarUi::Texto(WidgetTree, TEXT("AJUSTES"), 36, QuibarUi::Crema, ETextJustify::Left));
+		ST->SetVerticalAlignment(VAlign_Center);
+		ST->SetPadding(FMargin(18.f, 0.f, 0.f, 0.f));
+		Filas->AddChildToVerticalBox(Fila)->SetPadding(FMargin(0.f, 6.f));
+	}
 	Placa->SetRenderTransformPivot(FVector2D(1.f, 0.f));
 	Placa->SetRenderOpacity(0.f);
 	Placa->SetVisibility(ESlateVisibility::Collapsed);
@@ -106,4 +128,10 @@ void UQuibarControlesWidget::NativeTick(const FGeometry& MyGeometry, float InDel
 	Panel->SetRenderOpacity(E);
 	Panel->SetRenderScale(FVector2D(0.92f + 0.08f * E));
 	Panel->SetRenderTranslation(FVector2D(60.f * (1.f - E), 0.f));
+	if (TeclaAjustes)
+	{
+		const EQuibarDispositivo D = QuibarDispositivo::Actual();
+		TeclaAjustes->SetText(FText::FromString(D == EQuibarDispositivo::Teclado ? TEXT("TAB")
+			: D == EQuibarDispositivo::PlayStation ? TEXT("\u25B3") : TEXT("Y")));
+	}
 }

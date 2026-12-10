@@ -121,6 +121,9 @@ public:
 	void NombreConfirmado(const FString& Nombre);
 	void NombreCancelado();
 
+	/** Pantalla AJUSTES DE SONIDO (TAB / Y / triángulo al elegir nivel o dificultad, o consola Quibar.Ajustes). Mientras está abierta, el selector no lee entrada. */
+	void AbrirAjustes();
+
 private:
 	UPROPERTY()
 	TObjectPtr<ACameraActor> Camara;
@@ -178,6 +181,10 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<class UQuibarNombreWidget> PantallaNombre;
+
+	void CerrarAjustes();
+	UPROPERTY()
+	TObjectPtr<class UQuibarAjustesSonidoWidget> PantallaAjustes;
 	void Flotar(FObjetoFlota& O, bool bSeleccionado, float Tiempo) const;
 	void ActualizarQuibar(float DeltaTime);
 	void AnimarQuibar(const TCHAR* Ruta, bool bBucle);

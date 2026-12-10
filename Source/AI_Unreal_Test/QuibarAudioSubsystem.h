@@ -26,6 +26,7 @@ class AI_UNREAL_TEST_API UQuibarAudioSubsystem : public UGameInstanceSubsystem
 	GENERATED_BODY()
 
 public:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
 
 	/** Acceso rápido desde cualquier actor/widget (nullptr si no hay GameInstance). */
@@ -58,6 +59,9 @@ public:
 	EQuibarMusica ObtenerMusicaActual() const { return MusicaActual; }
 
 	UFUNCTION(BlueprintPure, Category = "Quibar|Audio")
+	EQuibarAmbiente ObtenerAmbienteActual() const { return AmbienteActual; }
+
+	UFUNCTION(BlueprintPure, Category = "Quibar|Audio")
 	int32 ObtenerPasoCombo(EQuibarSonido Sonido) const;
 
 	/** Suena la caída y la recuerda: el corazón que quita no debe sonar además como tropiezo. */
@@ -71,6 +75,26 @@ public:
 	/** true si hubo una caída hace menos de Segundos. */
 	bool CaidaReciente(float Segundos = 1.5f) const { return FPlatformTime::Seconds() - UltimaCaida < Segundos; }
 
+	// --- Ajustes del usuario (pantalla AJUSTES DE SONIDO; se guardan en este PC, slot "Quibar_AjustesAudio") ---
+
+	/** Volumen del canal, 0–1. */
+	UFUNCTION(BlueprintPure, Category = "Quibar|Audio|Ajustes")
+	float ObtenerVolumen(EQuibarCanalAudio Canal) const { return Ajustes.Valor(Canal); }
+
+	/** Cambia el volumen de un canal (0–1) y lo aplica al instante, también a la música y al ambiente que suenan. No guarda. */
+	UFUNCTION(BlueprintCallable, Category = "Quibar|Audio|Ajustes")
+	void FijarVolumen(EQuibarCanalAudio Canal, float Valor);
+
+	/** Guarda los volúmenes en el disco de este computador. */
+	UFUNCTION(BlueprintCallable, Category = "Quibar|Audio|Ajustes")
+	void GuardarAjustes();
+
+	/** Vuelve todos los canales al 100 % (la mezcla de fábrica) y guarda. */
+	UFUNCTION(BlueprintCallable, Category = "Quibar|Audio|Ajustes")
+	void RestablecerAjustes();
+
+	static const TCHAR* SlotAjustes;
+
 	/** Resumen para la consola (Quibar.Audio.Estado). */
 	FString DescribirEstado() const;
 
@@ -80,7 +104,17 @@ private:
 
 	/** Alterna el canal activo de una pareja y hace el fundido cruzado. */
 	void CruzarPistas(TObjectPtr<UAudioComponent> (&Canales)[2], int32& Activo, const FQuibarEntradaPista* Entrada,
-		USoundClass* Clase, float Fundido);
+		USoundClass* Clase, float Fundido, float (&VolumenBase)[2], float FactorUsuario);
+
+	/** General × canal: multiplicador final que se aplica sobre el volumen del banco. */
+	float Factor(EQuibarCanalAudio Canal) const { return Ajustes.General * Ajustes.Valor(Canal); }
+
+	/** Reaplica los volúmenes del usuario a los canales de música y ambiente que están sonando. */
+	void AplicarVolumenesCanales();
+
+	FQuibarAjustesAudio Ajustes;
+	float VolumenBaseMusica[2] = { 1.f, 1.f };
+	float VolumenBaseAmbiente[2] = { 1.f, 1.f };
 
 	float CalcularTono(EQuibarSonido Sonido, const FQuibarEntradaSonido& Entrada);
 	void RestaurarMusica();
