@@ -6,6 +6,8 @@
 #include "Components/Image.h"
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
+#include "Components/ScaleBox.h"
+#include "Components/ScaleBoxSlot.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Engine/Texture2D.h"
@@ -107,5 +109,33 @@ namespace QuibarUi
 		S->SetVerticalAlignment(V);
 		S->SetPadding(Margen);
 		return S;
+	}
+
+	/** Caja fija de Ancho x Alto con `Hijo` dentro: si no cabe se achica (nunca se agranda). Para textos que no deben salirse de su marco. */
+	inline USizeBox* Encajar(UWidgetTree* Arbol, UWidget* Hijo, float Ancho, float Alto, EHorizontalAlignment H = HAlign_Center)
+	{
+		UScaleBox* Escala = Arbol->ConstructWidget<UScaleBox>();
+		Escala->SetStretch(EStretch::ScaleToFit);
+		Escala->SetStretchDirection(EStretchDirection::DownOnly);
+		if (UScaleBoxSlot* S = Cast<UScaleBoxSlot>(Escala->AddChild(Hijo)))
+		{
+			S->SetHorizontalAlignment(H);
+			S->SetVerticalAlignment(VAlign_Center);
+		}
+		USizeBox* Caja = Arbol->ConstructWidget<USizeBox>();
+		Caja->SetWidthOverride(Ancho);
+		Caja->SetHeightOverride(Alto);
+		Caja->AddChild(Escala);
+		return Caja;
+	}
+
+	/** Envuelve `Hijo` en una escala fija (achica o agranda todo el bloque, con su diseño interno intacto). */
+	inline UScaleBox* Escalado(UWidgetTree* Arbol, UWidget* Hijo, float Factor)
+	{
+		UScaleBox* Escala = Arbol->ConstructWidget<UScaleBox>();
+		Escala->SetStretch(EStretch::UserSpecified);
+		Escala->SetUserSpecifiedScale(Factor);
+		Escala->AddChild(Hijo);
+		return Escala;
 	}
 }

@@ -56,6 +56,11 @@ public:
 	UPROPERTY() TObjectPtr<UTexture2D> GlifoCruceta;
 	UPROPERTY() TObjectPtr<UTexture2D> GlifoPSPalanca;	// stick izquierdo: "mover" con mando PlayStation
 	UPROPERTY() TObjectPtr<UTexture2D> GlifoFlechas;
+	// Teclas de madera del pack de controles (SourceArt/ControlesPC/Teclas): panel CONTROLES y ayudas que las piden.
+	UPROPERTY() TObjectPtr<UTexture2D> TeclaPCEspacio;
+	UPROPERTY() TObjectPtr<UTexture2D> TeclaPCEsc;
+	UPROPERTY() TObjectPtr<UTexture2D> TeclaPCFlechas;
+	UPROPERTY() TObjectPtr<UTexture2D> TeclaPCTab;
 	UPROPERTY() TObjectPtr<UTexture2D> IconoAvanzar;
 	UPROPERTY() TObjectPtr<UTexture2D> IconoRepetir;
 
@@ -63,8 +68,17 @@ public:
 	UPROPERTY() TObjectPtr<UTexture2D> Zorro;
 
 	// HUD del selector de niveles (Content/Selector/UI/Nuevo)
-	UPROPERTY() TArray<TObjectPtr<UTexture2D>> PuntajesNivel;	// panel "Mejores puntajes" de los niveles 1, 2 y 3
-	UPROPERTY() TObjectPtr<UTexture2D> FilaPuntaje;				// barra de fila con cápsula oscura
-	UPROPERTY() TArray<TObjectPtr<UTexture2D>> MedallasPuesto;	// medallas de los puestos 1..5
+	// Tabla "Mejores puntajes" de los niveles 1, 2 y 3: base con madera, placas, filas, cajas y medallas ya dibujadas
+	// (SourceArt/Puntajes/componer_tabla.py); los textos los pone UQuibarTablaWidget.
+	UPROPERTY() TArray<TObjectPtr<UTexture2D>> PuntajesNivel;
+	// Letrero "QUÍBAR Y SUS AVENTURAS" y tarjetas de nivel 1..3 (SourceArt/TituloNiveles/componer.py); las usa
+	// UQuibarSelectorHudBase en lugar de las que trae WBP_SelectorHUD.
+	UPROPERTY() TObjectPtr<UTexture2D> SelectorBanner;
+	UPROPERTY() TArray<TObjectPtr<UTexture2D>> SelectorTarjetas;
 	UPROPERTY() TObjectPtr<UTexture2D> ControlesPanel;			// panel "Controles de navegación" (dock abajo a la derecha)
+	UPROPERTY() TObjectPtr<UTexture2D> ControlesPC;
+	// Pantalla AJUSTES DE SONIDO (/Game/Quibar/UI/Ajustes/T_Aj_<Nombre>, SourceArt/AjustesSonido/preparar_texturas.py).
+	UPROPERTY() TMap<FName, TObjectPtr<UTexture2D>> Ajustes;
+	/** Textura T_Aj_<Nombre> o null si falta. */
+	UTexture2D* Aj(FName Nombre) const { const TObjectPtr<UTexture2D>* T = Ajustes.Find(Nombre); return T ? T->Get() : nullptr; }				// panel "CONTROLES" con teclas de teclado (SourceArt/ControlesPC)
 };

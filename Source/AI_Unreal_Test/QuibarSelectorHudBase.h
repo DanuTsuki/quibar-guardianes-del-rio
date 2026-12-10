@@ -45,6 +45,7 @@ public:
 	float VelocidadAnimacion = 7.f;
 
 protected:
+	virtual void NativeConstruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
 	UPROPERTY(meta = (BindWidgetOptional))

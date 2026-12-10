@@ -13,16 +13,29 @@ namespace
 {
 	const FLinearColor OroTabla(1.f, 0.82f, 0.2f, 1.f);
 
-	// Medidas del pack (set hud selector): el panel armado es de 460x468 y trae título, "NIVEL n" y pie dibujados.
-	constexpr float AnchoPanel = 460.f;
-	constexpr float AltoPanel = 468.f;
-	constexpr float PrimeraFilaY = 113.f;	// borde superior de la fila 1 dentro del panel
-	constexpr float SeparacionFila = 58.f;
-	const FVector2D TamFila(404.f, 52.f);
-	constexpr float FilaX = 28.f;
-	constexpr float MedallaX = 40.f;
-	constexpr float NombreX = 183.f;		// centro de la zona del nombre (entre la medalla y la cápsula)
-	constexpr float PuntosX = 350.f;		// centro de la cápsula oscura del puntaje
+	// Medidas de la base T_Sel_Tabla_N* (880x1140 a la mitad; ver SourceArt/Puntajes/componer_tabla.py): placa del título,
+	// etiqueta del nivel, 5 filas con medalla y caja de puntaje ya dibujadas. Aquí solo van los textos.
+	constexpr float AnchoPanel = 440.f;
+	constexpr float AltoPanel = 570.f;
+	constexpr float TituloY = 46.f;			// centro de la placa verde
+	constexpr float NivelY = 91.f;			// centro de la etiqueta "NIVEL n"
+	constexpr float PrimeraFilaY = 158.f;	// centro de la fila 1
+	constexpr float SeparacionFila = 76.f;
+	constexpr float NombreX = 170.f;		// centro de la zona del nombre (entre la medalla y la caja)
+	constexpr float PuntosX = 335.f;		// centro de la caja oscura del puntaje
+	constexpr float PieY = 522.f;
+	constexpr float EscalaPanel = 0.85f;	// tamaño en pantalla del panel (diseño interno a 440x570)
+
+	// Colores del pack (colores_ui_umg.txt).
+	const FLinearColor Crema = FLinearColor::FromSRGBColor(FColor(0xFF, 0xF4, 0xDC));
+	const FLinearColor VerdeClaro = FLinearColor::FromSRGBColor(FColor(0xB5, 0xF2, 0x9E));
+	const FLinearColor Guion = FLinearColor::FromSRGBColor(FColor(0xC9, 0xA9, 0x7E));
+	const FLinearColor PieColor = FLinearColor::FromSRGBColor(FColor(0xFF, 0xE7, 0x9B));
+	const FLinearColor ColorNivel[] = {
+		FLinearColor::FromSRGBColor(FColor(0xE6, 0xFF, 0xE0)),
+		FLinearColor::FromSRGBColor(FColor(0xE3, 0xF6, 0xFF)),
+		FLinearColor::FromSRGBColor(FColor(0xFF, 0xF1, 0xD6)),
+	};
 
 	/** Imagen de tamaño fijo dentro de un lienzo, en coordenadas del panel. */
 	UImage* ImagenEn(UWidgetTree* Arbol, UCanvasPanel* Lienzo, UTexture2D* Textura, const FVector2D& Pos, const FVector2D& Tam)
@@ -45,15 +58,18 @@ namespace
 	}
 
 	/** Texto dentro de un lienzo, anclado por su centro vertical (alineación horizontal 0 = izquierda, 0.5 = centro, 1 = derecha). */
+	/** `Ancho` = espacio máximo: si el texto es más largo se achica para no salirse de su placa o caja. */
 	UTextBlock* TextoEn(UWidgetTree* Arbol, UCanvasPanel* Lienzo, const FString& Contenido, int32 Tamano, const FLinearColor& Color,
-		const FVector2D& Pos, float AlineacionX, ETextJustify::Type Justificacion)
+		const FVector2D& Pos, float AlineacionX, ETextJustify::Type Justificacion, float Ancho)
 	{
 		UTextBlock* T = QuibarUi::Texto(Arbol, Contenido, Tamano, Color, Justificacion);
-		UCanvasPanelSlot* S = Lienzo->AddChildToCanvas(T);
+		const float Alto = Tamano * 1.7f;
+		UCanvasPanelSlot* S = Lienzo->AddChildToCanvas(QuibarUi::Encajar(Arbol, T, Ancho, Alto,
+			AlineacionX < 0.25f ? HAlign_Left : AlineacionX > 0.75f ? HAlign_Right : HAlign_Center));
 		S->SetAnchors(FAnchors(0.f, 0.f));
 		S->SetAlignment(FVector2D(AlineacionX, 0.5f));
 		S->SetPosition(Pos);
-		S->SetAutoSize(true);
+		S->SetSize(FVector2D(Ancho, Alto));
 		return T;
 	}
 }
@@ -104,34 +120,24 @@ void UQuibarTablaWidget::Construir()
 	UTexture2D* Panel0 = P->PuntajesNivel.IsValidIndex(0) ? P->PuntajesNivel[0].Get() : nullptr;
 	Fondo = ImagenEn(WidgetTree, Contenido, Panel0, FVector2D(0.f, 0.f), FVector2D(AnchoPanel, AltoPanel));
 
+	TextoEn(WidgetTree, Contenido, TEXT("MEJORES PUNTAJES"), 26, OroTabla, FVector2D(AnchoPanel * 0.5f, TituloY), 0.5f, ETextJustify::Center, 270.f);
+	TxtNivel = TextoEn(WidgetTree, Contenido, TEXT("NIVEL 1"), 22, ColorNivel[0], FVector2D(AnchoPanel * 0.5f, NivelY), 0.5f, ETextJustify::Center, 105.f);
 	for (int32 i = 0; i < Filas; ++i)
 	{
 		const float Y = PrimeraFilaY + SeparacionFila * i;
-		// Los paneles de los niveles 1 y 2 traen filas de ejemplo con nombres dibujados que la barra (semitransparente)
-		// no tapa del todo: se pone debajo un rectángulo marrón opaco para borrarlos.
-		{
-			UImage* Tapa = WidgetTree->ConstructWidget<UImage>();
-			Tapa->SetBrush(FSlateColorBrush(FLinearColor(0.11f, 0.055f, 0.03f, 1.f)));
-			UCanvasPanelSlot* ST = Contenido->AddChildToCanvas(Tapa);
-			ST->SetAnchors(FAnchors(0.f, 0.f));
-			ST->SetAlignment(FVector2D(0.f, 0.f));
-			ST->SetPosition(FVector2D(FilaX + 3.f, Y + 3.f));
-			ST->SetSize(FVector2D(TamFila.X - 6.f, TamFila.Y - 6.f));
-		}
-		ImagenEn(WidgetTree, Contenido, P->FilaPuntaje, FVector2D(FilaX, Y), TamFila);
-		UTexture2D* Medalla = P->MedallasPuesto.IsValidIndex(i) ? P->MedallasPuesto[i].Get() : nullptr;
-		ImagenEn(WidgetTree, Contenido, Medalla, FVector2D(MedallaX, Y + 2.f), FVector2D(48.f, 48.f));
-		TxtNombre.Add(TextoEn(WidgetTree, Contenido, TEXT("---"), 26, QuibarUi::Blanco, FVector2D(NombreX, Y + TamFila.Y * 0.5f), 0.5f, ETextJustify::Center));
-		TxtPuntos.Add(TextoEn(WidgetTree, Contenido, TEXT("---"), 26, OroTabla, FVector2D(PuntosX, Y + TamFila.Y * 0.5f), 0.5f, ETextJustify::Center));
+		TxtNombre.Add(TextoEn(WidgetTree, Contenido, TEXT("---"), 26, Crema, FVector2D(NombreX, Y), 0.5f, ETextJustify::Center, 150.f));
+		TxtPuntos.Add(TextoEn(WidgetTree, Contenido, TEXT("---"), 26, OroTabla, FVector2D(PuntosX, Y), 0.5f, ETextJustify::Center, 125.f));
 	}
+	TextoEn(WidgetTree, Contenido, TEXT("¡Supera el récord del Parque Angostura!"), 16, PieColor, FVector2D(AnchoPanel * 0.5f, PieY), 0.5f, ETextJustify::Center, 340.f);
 
 	Placa->SetRenderTransformPivot(FVector2D(0.f, 0.f));
 	Panel = Placa;
 
-	UCanvasPanelSlot* S = Raiz->AddChildToCanvas(Placa);
+	// A 0,85 (374x485) y algo más abajo: así no tapa el letrero "QUÍBAR Y SUS AVENTURAS" ni llega a la tarjeta del nivel.
+	UCanvasPanelSlot* S = Raiz->AddChildToCanvas(QuibarUi::Escalado(WidgetTree, Placa, EscalaPanel));
 	S->SetAnchors(FAnchors(0.f, 0.f));
 	S->SetAlignment(FVector2D(0.f, 0.f));
-	S->SetPosition(FVector2D(45.f, 125.f));
+	S->SetPosition(FVector2D(40.f, 150.f));
 	S->SetAutoSize(true);
 
 	Placa->SetRenderOpacity(0.f);
@@ -148,7 +154,12 @@ void UQuibarTablaWidget::Refrescar(const FString& Mapa, int32 IndiceNivel)
 		B.SetResourceObject(P->PuntajesNivel[IndiceNivel]);
 		B.ImageSize = FVector2D(AnchoPanel, AltoPanel);
 		B.DrawAs = ESlateBrushDrawType::Image;
-		Fondo->SetBrush(B);	// cada nivel trae su propio título ("NIVEL 1/2/3")
+		Fondo->SetBrush(B);	// cada nivel trae su etiqueta de color (verde, azul, ámbar)
+	}
+	if (TxtNivel)
+	{
+		TxtNivel->SetText(FText::FromString(FString::Printf(TEXT("NIVEL %d"), IndiceNivel + 1)));
+		TxtNivel->SetColorAndOpacity(FSlateColor(ColorNivel[FMath::Clamp(IndiceNivel, 0, 2)]));
 	}
 	const TArray<FRecordData> Top = bHayMapa ? UQuibarSaveGame::ObtenerTopRecords(Mapa) : TArray<FRecordData>();
 	for (int32 i = 0; i < Filas; ++i)
@@ -160,15 +171,15 @@ void UQuibarTablaWidget::Refrescar(const FString& Mapa, int32 IndiceNivel)
 			// Sin nombre se muestra la dificultad jugada (igual que en la pantalla Preparar).
 			TxtNombre[i]->SetText(FText::FromString(bSinNombre ? QuibarPuntaje::NombreDificultad(R.Dificultad) : R.Nombre.ToUpper().Left(10)));
 			TxtPuntos[i]->SetText(FText::FromString(FString::Printf(TEXT("%d pts"), R.Puntos)));
-			TxtPuntos[i]->SetColorAndOpacity(FSlateColor(i == 0 ? OroTabla : QuibarUi::Verde));
-			TxtNombre[i]->SetColorAndOpacity(FSlateColor(QuibarUi::Blanco));
+			TxtPuntos[i]->SetColorAndOpacity(FSlateColor(i == 0 ? OroTabla : VerdeClaro));
+			TxtNombre[i]->SetColorAndOpacity(FSlateColor(Crema));
 		}
 		else
 		{
 			TxtNombre[i]->SetText(FText::FromString(TEXT("---")));
 			TxtPuntos[i]->SetText(FText::FromString(TEXT("---")));
-			TxtPuntos[i]->SetColorAndOpacity(FSlateColor(FLinearColor(1.f, 1.f, 1.f, 0.4f)));
-			TxtNombre[i]->SetColorAndOpacity(FSlateColor(FLinearColor(1.f, 1.f, 1.f, 0.4f)));
+			TxtPuntos[i]->SetColorAndOpacity(FSlateColor(Guion));
+			TxtNombre[i]->SetColorAndOpacity(FSlateColor(Guion));
 		}
 	}
 }

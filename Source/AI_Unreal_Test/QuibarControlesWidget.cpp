@@ -109,8 +109,68 @@ void UQuibarControlesWidget::Construir()
 	UCanvasPanelSlot* S = Raiz->AddChildToCanvas(Placa);
 	S->SetAnchors(FAnchors(1.f, 0.f));
 	S->SetAlignment(FVector2D(1.f, 0.f));
-	S->SetPosition(FVector2D(-45.f, 125.f));	// misma altura que el panel de mejores puntajes (arriba a la izquierda)
+	S->SetPosition(FVector2D(-40.f, 150.f));	// misma altura que el panel de mejores puntajes (arriba a la izquierda)
 	S->SetAutoSize(true);
+
+	if (UWidget* PC = ConstruirPanelPC())
+	{
+		PC->SetRenderTransformPivot(FVector2D(1.f, 0.f));
+		PC->SetRenderOpacity(0.f);
+		PC->SetVisibility(ESlateVisibility::Collapsed);
+		PanelPC = PC;
+		// A 0,8 (416x400): con 520x500 subía hasta tapar la pecera del letrero de arriba.
+		UCanvasPanelSlot* SP = Raiz->AddChildToCanvas(QuibarUi::Escalado(WidgetTree, PC, 0.8f));
+		SP->SetAnchors(FAnchors(1.f, 0.f));
+		SP->SetAlignment(FVector2D(1.f, 0.f));
+		SP->SetPosition(FVector2D(-40.f, 150.f));
+		SP->SetAutoSize(true);
+	}
+}
+
+UWidget* UQuibarControlesWidget::ConstruirPanelPC()
+{
+	const UQuibarUiPack* P = UQuibarUiPack::Get();
+	if (!P || !P->ControlesPC)
+	{
+		return nullptr;
+	}
+	// Medidas a la mitad del PNG (1040x1000, ver SourceArt/ControlesPC/componer_panel.py): placa del título centrada en y 41,
+	// filas de 86 de alto cada 98 desde y 98; las teclas ya vienen dibujadas en la columna izquierda.
+	constexpr float Ancho = 520.f, Alto = 500.f;
+	UOverlay* Capas = WidgetTree->ConstructWidget<UOverlay>();
+	QuibarUi::EnOverlay(Capas, QuibarUi::ImagenTam(WidgetTree, P->ControlesPC, Ancho, Alto), HAlign_Fill, VAlign_Fill);
+	UCanvasPanel* Textos = WidgetTree->ConstructWidget<UCanvasPanel>();
+	QuibarUi::EnOverlay(Capas, Textos, HAlign_Fill, VAlign_Fill);
+
+	auto Poner = [&](const TCHAR* Contenido, int32 Tam, const FLinearColor& Color, FVector2D Pos, FVector2D Alineacion, ETextJustify::Type Just, float MaxAncho)
+	{
+		// Caja fija: si el texto no cabe se achica en vez de salirse de la placa o la fila.
+		UTextBlock* T = QuibarUi::Texto(WidgetTree, Contenido, Tam, Color, Just);
+		const FVector2D Tam2(MaxAncho, Tam * 1.7f);
+		UCanvasPanelSlot* S = Textos->AddChildToCanvas(QuibarUi::Encajar(WidgetTree, T, Tam2.X, Tam2.Y, Just == ETextJustify::Left ? HAlign_Left : HAlign_Center));
+		S->SetSize(Tam2);
+		S->SetAlignment(Alineacion);
+		S->SetPosition(Pos);
+	};
+	Poner(TEXT("CONTROLES"), 34, QuibarUi::Dorado, FVector2D(Ancho * 0.5f, 41.f), FVector2D(0.5f, 0.5f), ETextJustify::Center, 300.f);
+	const TCHAR* Acciones[] = { TEXT("MOVER"), TEXT("ELEGIR"), TEXT("VOLVER"), TEXT("AJUSTES") };
+	for (int32 i = 0; i < UE_ARRAY_COUNT(Acciones); ++i)
+	{
+		Poner(Acciones[i], 36, QuibarUi::Blanco, FVector2D(212.f, 98.f + 43.f + i * 98.f), FVector2D(0.f, 0.5f), ETextJustify::Left, 260.f);
+	}
+	USizeBox* Caja = WidgetTree->ConstructWidget<USizeBox>();
+	Caja->SetWidthOverride(Ancho);
+	Caja->SetHeightOverride(Alto);
+	Caja->AddChild(Capas);
+	return Caja;
+}
+
+void UQuibarControlesWidget::Animar(UWidget* W, float E) const
+{
+	W->SetVisibility(E <= 0.f ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	W->SetRenderOpacity(E);
+	W->SetRenderScale(FVector2D(0.92f + 0.08f * E));
+	W->SetRenderTranslation(FVector2D(60.f * (1.f - E), 0.f));
 }
 
 void UQuibarControlesWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -123,14 +183,17 @@ void UQuibarControlesWidget::NativeTick(const FGeometry& MyGeometry, float InDel
 	const AQuibarSelectorController* C = Cast<AQuibarSelectorController>(GetOwningPlayer());
 	const bool bMostrar = C && (C->Fase == EFaseSelector::Niveles || C->Fase == EFaseSelector::Dificultad);
 	Visible = FMath::Clamp(Visible + (bMostrar ? 1.f : -1.f) * InDeltaTime * 5.f, 0.f, 1.f);
-	const float E = 1.f - FMath::Square(1.f - Visible);
-	Panel->SetVisibility(Visible <= 0.f ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
-	Panel->SetRenderOpacity(E);
-	Panel->SetRenderScale(FVector2D(0.92f + 0.08f * E));
-	Panel->SetRenderTranslation(FVector2D(60.f * (1.f - E), 0.f));
+	const float E = Visible <= 0.f ? 0.f : 1.f - FMath::Square(1.f - Visible);
+	const EQuibarDispositivo D = QuibarDispositivo::Actual();
+	// Con teclado se ve el panel de arte propio (teclas dibujadas); con mando, el de glifos.
+	const bool bTeclado = PanelPC && D == EQuibarDispositivo::Teclado;
+	Animar(Panel, bTeclado ? 0.f : E);
+	if (PanelPC)
+	{
+		Animar(PanelPC, bTeclado ? E : 0.f);
+	}
 	if (TeclaAjustes)
 	{
-		const EQuibarDispositivo D = QuibarDispositivo::Actual();
 		TeclaAjustes->SetText(FText::FromString(D == EQuibarDispositivo::Teclado ? TEXT("TAB")
 			: D == EQuibarDispositivo::PlayStation ? TEXT("\u25B3") : TEXT("Y")));
 	}

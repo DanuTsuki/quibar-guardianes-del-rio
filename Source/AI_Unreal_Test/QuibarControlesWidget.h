@@ -24,8 +24,12 @@ protected:
 
 private:
 	void Construir();
+	/** Panel solo teclado (arte de SourceArt/ControlesPC): base con teclas dibujadas y los textos encima. Null si falta la textura. */
+	UWidget* ConstruirPanelPC();
+	void Animar(UWidget* W, float E) const;
 
-	UPROPERTY() TObjectPtr<UWidget> Panel;
+	UPROPERTY() TObjectPtr<UWidget> Panel;		// panel con glifos que cambian (mando Xbox / PlayStation)
+	UPROPERTY() TObjectPtr<UWidget> PanelPC;	// panel de teclado (se muestra cuando el dispositivo en uso es el teclado)
 	UPROPERTY() TObjectPtr<UTextBlock> TeclaAjustes;
 	float Visible = 0.f;
 };

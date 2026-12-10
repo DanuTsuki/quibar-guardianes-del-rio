@@ -3,6 +3,7 @@
 #include "QuibarAudioSubsystem.h"
 #include "QuibarGlifoWidget.h"
 #include "QuibarUiHelpers.h"
+#include "QuibarUiPack.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/CanvasPanel.h"
@@ -36,6 +37,39 @@ namespace
 		{ EQuibarCanalAudio::Efectos, TEXT("EFECTOS") },
 		{ EQuibarCanalAudio::Interfaz, TEXT("INTERFAZ") },
 	};
+
+	/** Pincel de una textura del pack: Box (9 cortes, Margen = fracción de la textura) o imagen estirada (Margen 0). */
+	FSlateBrush Pincel(UTexture2D* T, float Margen)
+	{
+		FSlateBrush B;
+		B.SetResourceObject(T);
+		B.ImageSize = FVector2D(T->GetSizeX(), T->GetSizeY());
+		B.DrawAs = Margen > 0.f ? ESlateBrushDrawType::Box : ESlateBrushDrawType::Image;
+		B.Margin = FMargin(Margen);
+		return B;
+	}
+
+	/** Pone la textura `Nombre` del pack de ajustes en `B`; devuelve false si falta (queda el color plano de respaldo). */
+	bool Vestir(UBorder* B, FName Nombre, float Margen)
+	{
+		UTexture2D* T = UQuibarUiPack::Get()->Aj(Nombre);
+		if (!B || !T)
+		{
+			return false;
+		}
+		B->SetBrush(Pincel(T, Margen));
+		B->SetBrushColor(FLinearColor::White);
+		return true;
+	}
+
+	/** Imagen del pack de ajustes a un tamaño fijo, alineada dentro de un overlay. */
+	void Decorar(UWidgetTree* Arbol, UOverlay* Ov, FName Nombre, float Ancho, float Alto, EHorizontalAlignment H, EVerticalAlignment V, const FMargin& Margen)
+	{
+		if (UTexture2D* T = UQuibarUiPack::Get()->Aj(Nombre))
+		{
+			QuibarUi::EnOverlay(Ov, QuibarUi::ImagenTam(Arbol, T, Ancho, Alto), H, V, Margen);
+		}
+	}
 
 	/** Caja de color con un texto centrado (teclas − y +, botones de abajo). */
 	UBorder* CajaTexto(UWidgetTree* Arbol, const FString& Texto, int32 Tamano, const FLinearColor& Color, float Ancho, float Alto,
@@ -112,12 +146,17 @@ void UQuibarAjustesSonidoWidget::Construir()
 		S->SetOffsets(FMargin(0.f));
 	}
 
+	// Marco de madera (pack ajustes_sonido_quibar_ui, SourceArt/AjustesSonido) con la placa verde del título montada
+	// sobre el borde de arriba y hojas en las esquinas. Si faltan las texturas queda la placa de color de antes.
+	UOverlay* Marco = WidgetTree->ConstructWidget<UOverlay>();
 	UBorder* Placa = QuibarUi::Panel(WidgetTree, ColorPlaca, 28.f, QuibarUi::Crema, 3.f);
-	Placa->SetPadding(FMargin(56.f, 36.f, 56.f, 40.f));
+	const bool bArte = Vestir(Placa, TEXT("Panel"), 0.12f);
+	Placa->SetPadding(bArte ? FMargin(80.f, 110.f, 80.f, 46.f) : FMargin(56.f, 36.f, 56.f, 40.f));
 	UVerticalBox* Columna = WidgetTree->ConstructWidget<UVerticalBox>();
 	Placa->SetContent(Columna);
+	QuibarUi::EnOverlay(Marco, Placa, HAlign_Fill, VAlign_Fill, FMargin(0.f, bArte ? 64.f : 0.f, 0.f, 0.f));
 	{
-		UCanvasPanelSlot* S = Raiz->AddChildToCanvas(Placa);
+		UCanvasPanelSlot* S = Raiz->AddChildToCanvas(Marco);
 		S->SetAnchors(FAnchors(0.5f, 0.5f));
 		S->SetAlignment(FVector2D(0.5f, 0.5f));
 		S->SetAutoSize(true);
@@ -129,8 +168,22 @@ void UQuibarAjustesSonidoWidget::Construir()
 		S->SetHorizontalAlignment(HAlign_Center);
 		S->SetPadding(FMargin(0.f, 0.f, 0.f, Abajo));
 	};
-	Centrado(QuibarUi::Texto(WidgetTree, TEXT("AJUSTES DE SONIDO"), 64, QuibarUi::Dorado), 4.f);
-	Centrado(QuibarUi::Texto(WidgetTree, TEXT("Se guardan en este computador"), 28, QuibarUi::Crema), 26.f);
+	if (bArte)
+	{
+		Decorar(WidgetTree, Marco, TEXT("HojasSupIzq"), 150.f, 150.f, HAlign_Left, VAlign_Top, FMargin(-40.f, 30.f, 0.f, 0.f));
+		Decorar(WidgetTree, Marco, TEXT("HojasSupDer"), 150.f, 150.f, HAlign_Right, VAlign_Top, FMargin(0.f, 30.f, -40.f, 0.f));
+		Decorar(WidgetTree, Marco, TEXT("HojasInfIzq"), 150.f, 150.f, HAlign_Left, VAlign_Bottom, FMargin(-40.f, 0.f, 0.f, -30.f));
+		Decorar(WidgetTree, Marco, TEXT("HojasInfDer"), 150.f, 150.f, HAlign_Right, VAlign_Bottom, FMargin(0.f, 0.f, -40.f, -30.f));
+		// Placa del título: 900x192 en la textura, a 940 de ancho (el texto queda dentro del rectángulo verde).
+		UOverlay* Titulo = WidgetTree->ConstructWidget<UOverlay>();
+		Decorar(WidgetTree, Titulo, TEXT("PlacaTitulo"), 940.f, 200.f, HAlign_Fill, VAlign_Fill, FMargin(0.f));
+		QuibarUi::EnOverlay(Titulo, QuibarUi::Texto(WidgetTree, TEXT("AJUSTES DE SONIDO"), 56, QuibarUi::Dorado), HAlign_Center, VAlign_Center, FMargin(0.f, 0.f, 0.f, 6.f));
+		QuibarUi::EnOverlay(Marco, Titulo, HAlign_Center, VAlign_Top);
+	}
+	else
+	{
+		Centrado(QuibarUi::Texto(WidgetTree, TEXT("AJUSTES DE SONIDO"), 64, QuibarUi::Dorado), 26.f);
+	}
 
 	// Filas: nombre · − · barra de 10 segmentos · + · porcentaje.
 	for (const FDatosCanal& D : Canales)
@@ -138,7 +191,7 @@ void UQuibarAjustesSonidoWidget::Construir()
 		FFilaCanal F;
 		F.Canal = D.Canal;
 		F.Fondo = QuibarUi::Panel(WidgetTree, ColorFila, 14.f);
-		F.Fondo->SetPadding(FMargin(18.f, 8.f));
+		F.Fondo->SetPadding(bArte ? FMargin(34.f, 12.f) : FMargin(18.f, 8.f));
 		UHorizontalBox* Fila = WidgetTree->ConstructWidget<UHorizontalBox>();
 		F.Fondo->SetContent(Fila);
 
@@ -153,15 +206,28 @@ void UQuibarAjustesSonidoWidget::Construir()
 		{
 			UBorder* Seg = QuibarUi::Panel(WidgetTree, ColorSegmentoVacio, 6.f);
 			USizeBox* Caja = WidgetTree->ConstructWidget<USizeBox>();
-			Caja->SetWidthOverride(44.f);
-			Caja->SetHeightOverride(22.f + 3.f * i);	// escalera: más alto = más fuerte
+			Caja->SetWidthOverride(bArte ? 50.f : 44.f);
+			Caja->SetHeightOverride(bArte ? 30.f + 2.f * i : 22.f + 3.f * i);	// escalera: más alto = más fuerte
 			Caja->AddChild(Seg);
 			UHorizontalBoxSlot* S = Fila->AddChildToHorizontalBox(Caja);
 			S->SetVerticalAlignment(VAlign_Bottom);
-			S->SetPadding(FMargin(0.f, 0.f, 6.f, 14.f));
+			S->SetPadding(FMargin(0.f, 0.f, 6.f, bArte ? 12.f : 14.f));
 			F.Segmentos.Add(Seg);
 		}
 		F.Mas = CajaTexto(WidgetTree, TEXT("+"), 50, ColorTecla, 76.f, 70.f, Fila, FMargin(10.f, 0.f, 0.f, 0.f));
+		if (bArte)
+		{
+			// Las teclas − y + del pack ya traen el símbolo dibujado: sin texto y cuadradas.
+			for (UBorder* B : { F.Menos.Get(), F.Mas.Get() })
+			{
+				B->SetContent(nullptr);
+				if (USizeBox* Caja = Cast<USizeBox>(B->GetParent()))
+				{
+					Caja->SetWidthOverride(76.f);
+					Caja->SetHeightOverride(76.f);
+				}
+			}
+		}
 
 		USizeBox* Pct = WidgetTree->ConstructWidget<USizeBox>();
 		Pct->SetWidthOverride(170.f);
@@ -171,18 +237,25 @@ void UQuibarAjustesSonidoWidget::Construir()
 		SP->SetVerticalAlignment(VAlign_Center);
 		SP->SetPadding(FMargin(14.f, 0.f, 0.f, 0.f));
 
-		Columna->AddChildToVerticalBox(F.Fondo)->SetPadding(FMargin(0.f, 4.f));
+		Columna->AddChildToVerticalBox(F.Fondo)->SetPadding(FMargin(0.f, bArte ? 5.f : 4.f));
 		Filas.Add(F);
 	}
 
 	// Botones de abajo.
 	UHorizontalBox* Botones = WidgetTree->ConstructWidget<UHorizontalBox>();
-	BotonRestablecer = CajaTexto(WidgetTree, TEXT("RESTABLECER"), 38, ColorBoton, 380.f, 90.f, Botones, FMargin(0.f, 0.f, 40.f, 0.f));
-	BotonListo = CajaTexto(WidgetTree, TEXT("¡LISTO!"), 42, ColorBotonListo, 380.f, 90.f, Botones, FMargin(0.f));
+	BotonRestablecer = CajaTexto(WidgetTree, TEXT("RESTABLECER"), 40, ColorBoton, 400.f, 100.f, Botones, FMargin(0.f, 0.f, 40.f, 0.f));
+	BotonListo = CajaTexto(WidgetTree, TEXT("¡LISTO!"), 46, ColorBotonListo, 400.f, 100.f, Botones, FMargin(0.f));
+	if (bArte)
+	{
+		Vestir(BotonRestablecer, TEXT("BtnMadera"), 0.3f);
+		Vestir(BotonListo, TEXT("BtnVerde"), 0.3f);
+		BotonRestablecer->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
+		BotonListo->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
+	}
 	{
 		UVerticalBoxSlot* S = Columna->AddChildToVerticalBox(Botones);
 		S->SetHorizontalAlignment(HAlign_Center);
-		S->SetPadding(FMargin(0.f, 30.f, 0.f, 14.f));
+		S->SetPadding(FMargin(0.f, bArte ? 24.f : 30.f, 0.f, bArte ? 8.f : 14.f));
 	}
 	// Barra de ayuda con los glifos del dispositivo en uso (teclado, Xbox o PlayStation; cambian solos al usar otro).
 	// En el mismo lugar aparece el aviso de "restablecidos" un momento.
@@ -197,11 +270,11 @@ void UQuibarAjustesSonidoWidget::Construir()
 			S->SetPadding(FMargin(0.f, 0.f, Derecha, 0.f));
 		}
 	};
-	Pieza(UQuibarGlifoWidget::Crear(WidgetTree, EQuibarAccionUi::Mover, 0.9f), 10.f);
+	Pieza(UQuibarGlifoWidget::Crear(WidgetTree, EQuibarAccionUi::Mover, 0.9f, false, true), 10.f);
 	Pieza(QuibarUi::Texto(WidgetTree, TEXT("elegir y ajustar"), 28, QuibarUi::Crema), 34.f);
-	Pieza(UQuibarGlifoWidget::Crear(WidgetTree, EQuibarAccionUi::Aceptar, 0.9f), 10.f);
+	Pieza(UQuibarGlifoWidget::Crear(WidgetTree, EQuibarAccionUi::Aceptar, 0.9f, false, true), 10.f);
 	Pieza(QuibarUi::Texto(WidgetTree, TEXT("pulsar"), 28, QuibarUi::Crema), 34.f);
-	Pieza(UQuibarGlifoWidget::Crear(WidgetTree, EQuibarAccionUi::Volver, 0.9f), 10.f);
+	Pieza(UQuibarGlifoWidget::Crear(WidgetTree, EQuibarAccionUi::Volver, 0.9f, false, true), 10.f);
 	Pieza(QuibarUi::Texto(WidgetTree, TEXT("guardar y salir"), 28, QuibarUi::Crema), 0.f);
 	BarraAyuda = Ayuda;
 	QuibarUi::EnOverlay(Pie, Ayuda, HAlign_Center, VAlign_Center);
@@ -227,18 +300,47 @@ void UQuibarAjustesSonidoWidget::Refrescar()
 		const FFilaCanal& F = Filas[f];
 		const int32 Paso = PasoActual(f);
 		const bool bSel = Seleccion == f;
-		F.Fondo->SetBrushColor(bSel ? ColorFilaSel : ColorFila);
 		F.Etiqueta->SetColorAndOpacity(FSlateColor(bSel ? QuibarUi::Dorado : QuibarUi::Crema));
-		F.Menos->SetBrushColor(bSel ? ColorTeclaSel : ColorTecla);
-		F.Mas->SetBrushColor(bSel ? ColorTeclaSel : ColorTecla);
+		F.Porcentaje->SetColorAndOpacity(FSlateColor(bSel ? QuibarUi::Dorado : QuibarUi::Crema));
+		// Con el arte del pack se cambia la textura; si falta, el color plano de antes.
+		if (!Vestir(F.Fondo, bSel ? TEXT("FilaSel") : TEXT("Fila"), 0.2f))
+		{
+			F.Fondo->SetBrushColor(bSel ? ColorFilaSel : ColorFila);
+		}
+		if (!Vestir(F.Menos, bSel ? TEXT("MenosSel") : TEXT("Menos"), 0.f))
+		{
+			F.Menos->SetBrushColor(bSel ? ColorTeclaSel : ColorTecla);
+		}
+		if (!Vestir(F.Mas, bSel ? TEXT("MasSel") : TEXT("Mas"), 0.f))
+		{
+			F.Mas->SetBrushColor(bSel ? ColorTeclaSel : ColorTecla);
+		}
 		for (int32 i = 0; i < F.Segmentos.Num(); ++i)
 		{
-			F.Segmentos[i]->SetBrushColor(i < Paso ? ColorSegmentoLleno : ColorSegmentoVacio);
+			if (!Vestir(F.Segmentos[i], i < Paso ? TEXT("SegLleno") : TEXT("SegVacio"), 0.f))
+			{
+				F.Segmentos[i]->SetBrushColor(i < Paso ? ColorSegmentoLleno : ColorSegmentoVacio);
+			}
 		}
 		F.Porcentaje->SetText(FText::FromString(Paso == 0 ? TEXT("MUDO") : FString::Printf(TEXT("%d %%"), Paso * 10)));
 	}
-	BotonRestablecer->SetBrushColor(Seleccion == IndiceRestablecer ? ColorTeclaSel : ColorBoton);
-	BotonListo->SetBrushColor(Seleccion == IndiceListo ? ColorTeclaSel : ColorBotonListo);
+	const UQuibarUiPack* P = UQuibarUiPack::Get();
+	if (P->Aj(TEXT("BtnMadera")) && P->Aj(TEXT("BtnVerde")))
+	{
+		// Con arte: el marcado se ve más grande y claro; el otro, un poco apagado.
+		auto Marcar = [](UBorder* B, bool bSel)
+		{
+			B->SetBrushColor(bSel ? FLinearColor::White : FLinearColor(0.78f, 0.78f, 0.78f, 1.f));
+			B->SetRenderScale(FVector2D(bSel ? 1.07f : 1.f));
+		};
+		Marcar(BotonRestablecer, Seleccion == IndiceRestablecer);
+		Marcar(BotonListo, Seleccion == IndiceListo);
+	}
+	else
+	{
+		BotonRestablecer->SetBrushColor(Seleccion == IndiceRestablecer ? ColorTeclaSel : ColorBoton);
+		BotonListo->SetBrushColor(Seleccion == IndiceListo ? ColorTeclaSel : ColorBotonListo);
+	}
 }
 
 void UQuibarAjustesSonidoWidget::Sonar(EQuibarSonido Sonido)

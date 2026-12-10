@@ -3,6 +3,31 @@
 
 #include "Components/Image.h"
 #include "Engine/Texture2D.h"
+#include "QuibarUiPack.h"
+
+void UQuibarSelectorHudBase::NativeConstruct()
+{
+	Super::NativeConstruct();
+	// Arte nuevo del letrero y de las tarjetas de nivel (pack titulo_y_niveles): misma proporción que las texturas del
+	// WBP, así que solo se cambia la imagen. Si falta alguna se queda la del Blueprint.
+	const UQuibarUiPack* P = UQuibarUiPack::Get();
+	if (Img_Banner && P->SelectorBanner)
+	{
+		Img_Banner->SetBrushFromTexture(P->SelectorBanner, false);
+	}
+	for (int32 i = 0; i < P->SelectorTarjetas.Num(); ++i)
+	{
+		if (P->SelectorTarjetas[i])
+		{
+			if (!TarjetasNivel.IsValidIndex(i))
+			{
+				TarjetasNivel.SetNum(i + 1);
+			}
+			TarjetasNivel[i] = P->SelectorTarjetas[i];
+		}
+	}
+	ClaveActual = -1;	// fuerza a poner la tarjeta nueva
+}
 
 void UQuibarSelectorHudBase::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {

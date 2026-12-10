@@ -30,7 +30,8 @@ private:
 	void Refrescar(const FString& Mapa, int32 IndiceNivel);
 
 	UPROPERTY() TObjectPtr<UWidget> Panel;
-	UPROPERTY() TObjectPtr<UImage> Fondo;	// panel del nivel (trae el título y el pie dibujados)
+	UPROPERTY() TObjectPtr<UImage> Fondo;	// base del nivel (madera, placas, filas, cajas y medallas)
+	UPROPERTY() TObjectPtr<UTextBlock> TxtNivel;	// "NIVEL n" sobre la etiqueta de color
 	UPROPERTY() TArray<TObjectPtr<UTextBlock>> TxtNombre;
 	UPROPERTY() TArray<TObjectPtr<UTextBlock>> TxtPuntos;
 

@@ -4,8 +4,9 @@
 #include "Components/Image.h"
 #include "Components/SizeBox.h"
 #include "Engine/Texture2D.h"
+#include "QuibarUiPack.h"
 
-UQuibarGlifoWidget* UQuibarGlifoWidget::Crear(UWidgetTree* Arbol, EQuibarAccionUi Accion, float Escala, bool bSoloMando)
+UQuibarGlifoWidget* UQuibarGlifoWidget::Crear(UWidgetTree* Arbol, EQuibarAccionUi Accion, float Escala, bool bSoloMando, bool bTeclasMadera)
 {
 	if (!Arbol)
 	{
@@ -17,6 +18,7 @@ UQuibarGlifoWidget* UQuibarGlifoWidget::Crear(UWidgetTree* Arbol, EQuibarAccionU
 		G->Accion = Accion;
 		G->Escala = Escala;
 		G->bSoloMando = bSoloMando;
+		G->bTeclasMadera = bTeclasMadera;
 		G->VersionMostrada = 0;
 		G->Refrescar();
 	}
@@ -60,6 +62,19 @@ void UQuibarGlifoWidget::Refrescar()
 	FVector2D Tam(40.f, 40.f);
 	const EQuibarDispositivo Disp = bSoloMando ? QuibarDispositivo::MandoActual() : QuibarDispositivo::Actual();
 	UTexture2D* Tex = QuibarDispositivo::Glifo(Accion, Disp, Tam);
+	if (bTeclasMadera && Disp == EQuibarDispositivo::Teclado)
+	{
+		const UQuibarUiPack* P = UQuibarUiPack::Get();
+		UTexture2D* Madera = Accion == EQuibarAccionUi::Aceptar ? P->TeclaPCEspacio.Get()
+			: Accion == EQuibarAccionUi::Volver ? P->TeclaPCEsc.Get() : P->TeclaPCFlechas.Get();
+		if (Madera)
+		{
+			// Mismo alto para todas (la tecla ya trae su relieve); el ancho sale de la proporción de la imagen.
+			const float Alto = 60.f;
+			Tex = Madera;
+			Tam = FVector2D(Alto * Madera->GetSizeX() / FMath::Max(1, Madera->GetSizeY()), Alto);
+		}
+	}
 	Tam *= Escala;
 	Caja->SetWidthOverride(Tam.X);
 	Caja->SetHeightOverride(Tam.Y);
