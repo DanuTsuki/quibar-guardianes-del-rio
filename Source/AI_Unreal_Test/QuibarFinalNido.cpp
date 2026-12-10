@@ -168,8 +168,9 @@ void AQuibarFinalNido::GuardarRecord(int32 Ramitas)
 	FQuibarResumenFin& R = Resumen;
 	R = FQuibarResumenFin();
 	R.TiempoSegundos = FMath::Max(0.f, QuibarGI::LeerFloat(GI, TEXT("TiempoLimite")) - QuibarGI::LeerFloat(GI, TEXT("TiempoRestante")));
-	R.Pinas = Ramitas;
-	R.PuntosPinas = Ramitas * PuntosPorRamita;
+	// Las ramitas van en la fila de objetos que sí muestra el resumen del nivel 3 (Latas; la de piñas está oculta, UsaFilaPinas = false).
+	R.Latas = Ramitas;
+	R.PuntosLatas = Ramitas * PuntosPorRamita;
 	QuibarPuntaje::Completar(R, TiempoReferencia, PuntosPorSegundoSobrante);
 
 	FRecordData Dato;

@@ -239,11 +239,11 @@ int32 UQuibarAudioSubsystem::ObtenerPasoCombo(EQuibarSonido Sonido) const
 
 // --- Música y ambiente -----------------------------------------------------------------------------------------
 
-void UQuibarAudioSubsystem::CruzarPistas(TObjectPtr<UAudioComponent> (&Canales)[2], int32& Activo,
+void UQuibarAudioSubsystem::CruzarPistas(TObjectPtr<UAudioComponent> (&ParCanales)[2], int32& Activo,
 	const FQuibarEntradaPista* Entrada, USoundClass* Clase, float Fundido, float (&VolumenBase)[2], float FactorUsuario)
 {
 	// Saliente: se apaga con fundido (FadeOut detiene el componente al terminar).
-	if (UAudioComponent* Saliente = Canales[Activo]; Saliente && Saliente->IsPlaying())
+	if (UAudioComponent* Saliente = ParCanales[Activo]; Saliente && Saliente->IsPlaying())
 	{
 		Fundido > 0.f ? Saliente->FadeOut(Fundido, 0.f) : Saliente->Stop();
 	}
@@ -253,7 +253,7 @@ void UQuibarAudioSubsystem::CruzarPistas(TObjectPtr<UAudioComponent> (&Canales)[
 	}
 	// Entrante: el otro canal de la pareja, creado una sola vez y persistente entre niveles.
 	Activo = 1 - Activo;
-	TObjectPtr<UAudioComponent>& Canal = Canales[Activo];
+	TObjectPtr<UAudioComponent>& Canal = ParCanales[Activo];
 	if (!Canal)
 	{
 		Canal = UGameplayStatics::CreateSound2D(GetGameInstance(), Entrada->Sonido, 1.f, 1.f, 0.f, nullptr, true, false);

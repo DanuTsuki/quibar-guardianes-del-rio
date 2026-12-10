@@ -103,7 +103,7 @@ private:
 	bool AsegurarBanco();
 
 	/** Alterna el canal activo de una pareja y hace el fundido cruzado. */
-	void CruzarPistas(TObjectPtr<UAudioComponent> (&Canales)[2], int32& Activo, const FQuibarEntradaPista* Entrada,
+	void CruzarPistas(TObjectPtr<UAudioComponent> (&ParCanales)[2], int32& Activo, const FQuibarEntradaPista* Entrada,
 		USoundClass* Clase, float Fundido, float (&VolumenBase)[2], float FactorUsuario);
 
 	/** General × canal: multiplicador final que se aplica sobre el volumen del banco. */
