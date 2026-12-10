@@ -1,4 +1,5 @@
 #include "QuibarPeligroPesca.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "Blueprint/UserWidget.h"
 #include "Components/BoxComponent.h"
@@ -184,6 +185,11 @@ void AQuibarPeligroPesca::Tick(float Dt)
 
 void AQuibarPeligroPesca::MostrarPanel()
 {
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->DetenerMusica(0.5f);
+		Audio->ReproducirSFX(EQuibarSonido::JingleCansado);
+	}
 	APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
 	if (!PC || !ClasePanelPerdido)
 	{

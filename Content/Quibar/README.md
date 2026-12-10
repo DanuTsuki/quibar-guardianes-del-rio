@@ -118,7 +118,10 @@ Retirado: `WBP_Puzzle_Timing` y `BP_CompuertaPuzzle` quedan sin uso; sus 2 insta
 |---|---|---|
 | `AC_Temporizador` | ⬜ | Cuenta regresiva por dificultad, bonus/penalización, dispatcher `OnTiempoAgotado` y `OnTick`. |
 | `AC_Ranking` + `SG_Ranking` | ⬜ | Tabla global persistente: guardar, ordenar por tiempo, top N por dificultad, reset oculto. |
-| `BFL_Audio` | ⬜ | `ReproducirSFX(nombre)`, `IniciarMusica`; sonidos WAV. |
+| `UQuibarAudioSubsystem` (C++) | ✅ | Reemplaza a `BFL_Audio`. `ReproducirSFX(EQuibarSonido)` (variación de tono, combo de tono, concurrencia), `CambiarMusica`/`CambiarAmbiente` con fundido cruzado de dos canales, `AcentoMusical` (jingle con la música atenuada). Consola `Quibar.Audio.*`. |
+| `UQuibarAudioEventos` (C++) | ✅ | Música y ambiente por mapa (`ConfigDeNivel`) y, en los tres niveles, efectos leídos del Game Instance y del jugador (recolectables, vidas, urgencia/tic-tac, salto, pasos, brazadas, tropiezo del corredor). Los eventos propios de cada nivel los disparan sus clases C++ (nadador, trampas, tubo, red, tronco, nido, meta). No toca Blueprints. |
+| `DA_BancoSonidos` (`UQuibarBancoSonidos`) | ✅ | `/Game/Quibar/Audio`: qué archivo suena en cada evento/pista, volúmenes y tiempos. Cambiar un sonido = editar solo este asset. |
+| `SC_Musica`/`SC_SFX`/`SC_UI`, `SM_QuibarBase`, `SCon_Rapidos` | ✅ | Clases de sonido, mezcla base del kiosco y concurrencia (máx. 3) de efectos rápidos. Se crean/actualizan con `Quibar.Audio.CrearAssets`. |
 | `DT_Dificultad` | ⬜ | Velocidad, densidad de obstáculos, tiempo límite por dificultad. |
 
 ### Interfaces

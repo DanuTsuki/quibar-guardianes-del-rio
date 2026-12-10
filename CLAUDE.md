@@ -82,7 +82,8 @@ Definición completa de cada pieza: [Content/Quibar/README.md](Content/Quibar/RE
 | Meta: tarro y lanzamiento de basura | ✅ `BP_TarroBasura` (`Cadencia`, `Fin`), `BP_BasuraTiro.Lanzar`, `BP_QuibarRunner.LlegarMeta`, `GI.Meta` |
 | Obstáculos, plataformas, vallas | `BP_ObstaculoBase`, `BP_PlataformaMovil`, `BP_Valla` ⬜ |
 | Puzzles (obsoleto) | `BP_CompuertaPuzzle`, `WBP_Puzzle_Timing`; `Runner.PausarPuzzle/ReanudarPuzzle` |
-| Timer, ranking, audio, dificultad | `AC_Temporizador`, `AC_Ranking`/`SG_Ranking`, `BFL_Audio`, `DT_Dificultad` ⬜ |
+| Audio (música, efectos, ambiente) | ✅ `UQuibarAudioSubsystem` (`ReproducirSFX`, `CambiarMusica`, `AcentoMusical`) + `/Game/Quibar/Audio/DA_BancoSonidos`; enums en `QuibarAudioTipos.h`; eventos comunes de los 3 niveles en `UQuibarAudioEventos` (tabla `ConfigDeNivel`), los propios en cada clase C++ con `UQuibarAudioSubsystem::Obtener(this)`; WAV fuente en `SourceArt/Audio` → `Quibar.Audio.Importar`; consola `Quibar.Audio.*` |
+| Timer, ranking, dificultad | `AC_Temporizador`, `AC_Ranking`/`SG_Ranking`, `DT_Dificultad` ⬜ |
 | HUD / menús | `WBP_HUD` (`ActualizarHUD` datos; ✅ `AnimarHUD`/`AnimarProgreso` animación), `WBP_Menu` (✅ intro animada, `IniciarCuenta` → cuenta 3-2-1-¡YA! → `Comenzar`; `AnimarMenu`/`Entrada`) |
 | Glifos por mando | `QuibarDispositivo` + `UQuibarGlifoWidget` (teclado/Xbox/PlayStation) |
 | Entrada | `IMC_Quibar`, `IA_*`; mandos no XInput (PS4/PS5/otros): `QuibarMandos` (C++, SDL3 en `Source/ThirdParty/SDL3Quibar`), ver docs/02 |

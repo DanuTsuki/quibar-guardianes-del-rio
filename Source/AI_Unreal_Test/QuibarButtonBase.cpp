@@ -1,4 +1,5 @@
 #include "QuibarButtonBase.h"
+#include "QuibarAudioSubsystem.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "Components/Image.h"
@@ -54,6 +55,14 @@ void UQuibarButtonBase::AplicarColor()
 
 void UQuibarButtonBase::SetSeleccionado(bool bSel)
 {
+	// Solo suena al mover la selección, no al armar la pantalla.
+	if (bSel && !bSeleccionado && bUsaSeleccion)
+	{
+		if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+		{
+			Audio->ReproducirSFX(EQuibarSonido::UI_Mover);
+		}
+	}
 	bUsaSeleccion = true;
 	bSeleccionado = bSel;
 	SetRenderOpacity(bSel ? 1.f : OpacidadNoSeleccionado);
@@ -138,6 +147,10 @@ void UQuibarButtonBase::SetHabilitado(bool bHabilitado)
 
 void UQuibarButtonBase::ManejarClick()
 {
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(bBloqueado ? EQuibarSonido::UI_Bloqueado : EQuibarSonido::UI_Confirmar);
+	}
 	OnClick.Broadcast();
 	OnClickNative.Broadcast();
 }

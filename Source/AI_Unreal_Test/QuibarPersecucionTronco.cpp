@@ -1,6 +1,9 @@
 #include "QuibarPersecucionTronco.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "Camera/CameraComponent.h"
+#include "Misc/ScopeExit.h"
+#include "TimerManager.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -210,6 +213,44 @@ void AQuibarPersecucionTronco::TerminarCine(AQuibarPersonajeLibre* J)
 	bCineActiva = false;
 }
 
+void AQuibarPersecucionTronco::SonarCambioFase(EFase Antes)
+{
+	if (Antes == Fase)
+	{
+		return;
+	}
+	UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this);
+	if (!Audio)
+	{
+		return;
+	}
+	if (Fase == EFase::Cayendo)
+	{
+		Audio->CambiarMusica(EQuibarMusica::Nivel3Persecucion);
+	}
+	else if (Antes == EFase::Cayendo && Fase == EFase::Persiguiendo)
+	{
+		Audio->ReproducirSFX(EQuibarSonido::TroncoCae);
+		Audio->ReproducirSFX(EQuibarSonido::TroncoRueda);
+	}
+	else if (Fase == EFase::Despenando)
+	{
+		// El tronco llega al borde y cae al agua un momento después.
+		FTimerHandle Aviso;
+		GetWorldTimerManager().SetTimer(Aviso, FTimerDelegate::CreateWeakLambda(this, [this]()
+		{
+			if (UQuibarAudioSubsystem* A = UQuibarAudioSubsystem::Obtener(this))
+			{
+				A->ReproducirSFX(EQuibarSonido::ChapuzonGrande);
+			}
+		}), RetardoChapuzonTronco, false);
+	}
+	if ((Fase == EFase::Terminado || Fase == EFase::Espera) && Audio->ObtenerMusicaActual() == EQuibarMusica::Nivel3Persecucion)
+	{
+		Audio->CambiarMusica(EQuibarMusica::Nivel3);
+	}
+}
+
 void AQuibarPersecucionTronco::Cancelar(AQuibarPersonajeLibre* J)
 {
 	if (J)
@@ -226,7 +267,9 @@ void AQuibarPersecucionTronco::Cancelar(AQuibarPersonajeLibre* J)
 	}
 	bCineActiva = false;
 	Malla->SetVisibility(false);
+	const EFase FaseAntes = Fase;
 	Fase = EFase::Terminado;
+	SonarCambioFase(FaseAntes);
 	Reloj = 0.f;
 }
 
@@ -240,6 +283,13 @@ void AQuibarPersecucionTronco::Tick(float DeltaTime)
 	DeltaTime = FMath::Min(DeltaTime, 0.05f);
 	Reloj += DeltaTime;
 	AQuibarPersonajeLibre* J = Jugador();
+
+	// Sonido y música según el cambio de fase de este cuadro (se evalúa al salir, pase lo que pase).
+	const EFase FaseAntes = Fase;
+	ON_SCOPE_EXIT
+	{
+		SonarCambioFase(FaseAntes);
+	};
 
 	// Si el jugador cae al vacío (otra caída) a mitad de persecución, se cancela y vuelve a su sitio.
 	if (J && J->EstaCayendo() && Fase != EFase::Espera && Fase != EFase::Terminado && Fase != EFase::Despenando && Fase != EFase::Arrollando)

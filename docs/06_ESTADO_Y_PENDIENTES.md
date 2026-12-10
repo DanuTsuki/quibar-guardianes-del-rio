@@ -28,7 +28,7 @@ Fuente del plan completo: `PLAN_DE_ACCION.md` (fases 0–6 y bitácora). Aquí s
 5. ✅ **JSON** de datos curiosos (08-12-2026): `Contenidos/contenidos_educativos.json` + `Contenidos/imagenes/`, plan B = banco interno, `Contenidos/LEEME.txt` para el personal. Falta: llevar al JSON los demás textos (misión, fin de nivel) si el cliente lo pide.
 6. **Pantallas UMG**: inicio, ficha de la Pocha, resultados (mostrar `Elementos`), todo con tamaños grandes.
 7. **Tipografía Montserrat Bold/ExtraBold**: importar el `.ttf` (idealmente el corporativo) y asignarlo en `WBP_HUD` y demás UI.
-8. **Audio** mínimo (salto, recolección, agua, música).
+8. ✅ **Audio** (10-12-2026): música, ambientes y efectos en los tres niveles, el menú, la pantalla del nombre y el selector (`UQuibarAudioSubsystem` + `DA_BancoSonidos`, ver bitácora). Falta: sonido 3D para válvulas y mazas del nivel 2, y medir la mezcla en el PC del kiosco.
 9. **Modelo de Quíbar**: cambiar `CharacterMesh0` + AnimBP en `BP_QuibarRunner` cuando diseño lo entregue.
 10. **Robustez kiosco** y empaquetado Shipping (Fase 6); medición con `stat fps/unit/gpu` en el hardware real.
 11. Limpieza: borrar `AutoCorrer`, variables `Izq/Der`, contadores `Hojas/Gotas/Semillas`, `Coleccionable_dorado` y el redirector `BP_Coleccionable` cuando se confirme que ya nada los usa.

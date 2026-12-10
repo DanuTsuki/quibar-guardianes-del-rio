@@ -1,4 +1,5 @@
 #include "QuibarFinalNido.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
@@ -119,6 +120,11 @@ void AQuibarFinalNido::Empezar(int32 Ramitas)
 {
 	NidoElegido = Ramitas < UmbralNido2 ? 1 : (Ramitas > UmbralNido3 ? 3 : 2);
 	Fase = EFase::Ramitas;
+	RamitasSonadas = 0;
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->DetenerMusica(1.f);
+	}
 	Reloj = 0.f;
 
 	// El jugador se detiene y la barra de progreso se completa.
@@ -252,6 +258,10 @@ void AQuibarFinalNido::MostrarPanelFinal()
 void AQuibarFinalNido::MostrarNido()
 {
 	Fase = EFase::Nido;
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::NidoArmar);
+	}
 	Reloj = 0.f;
 	bAveLlego = false;
 	for (UStaticMeshComponent* C : Volando)
@@ -316,6 +326,17 @@ void AQuibarFinalNido::Tick(float DeltaTime)
 			Volando[i]->AddLocalRotation(FRotator(0.f, 540.f * DeltaTime, 360.f * DeltaTime));
 			Volando[i]->SetVisibility(Reloj >= Retardos[i]);
 		}
+		// Un "whoosh" cada vez que aparece otra ramita volando (la concurrencia limita a 3 a la vez).
+		int32 Visibles = 0;
+		for (const float R : Retardos) { Visibles += Reloj >= R ? 1 : 0; }
+		if (Visibles > RamitasSonadas)
+		{
+			RamitasSonadas = Visibles;
+			if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+			{
+				Audio->ReproducirSFX(EQuibarSonido::RamitaVuela);
+			}
+		}
 		if (bTodasListas)
 		{
 			MostrarNido();
@@ -378,6 +399,12 @@ void AQuibarFinalNido::Tick(float DeltaTime)
 	if (Loica && Reloj >= 0.5f && !bAveLlego)
 	{
 		bAveLlego = true;
+		if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+		{
+			Audio->ReproducirSFX(EQuibarSonido::CantoLoica);
+			Audio->ReproducirSFX(NidoElegido == 1 ? EQuibarSonido::JingleTriste : NidoElegido == 2 ? EQuibarSonido::JinglePulgar : EQuibarSonido::JingleFiesta);
+			if (NidoElegido == 3) { Audio->ReproducirSFX(EQuibarSonido::Aplausos); }
+		}
 		Loica->Reproducir(NidoElegido == 1 ? EQuibarEscenaLoica::Llorar : NidoElegido == 2 ? EQuibarEscenaLoica::Pulgar : EQuibarEscenaLoica::Bailar, true);
 	}
 }

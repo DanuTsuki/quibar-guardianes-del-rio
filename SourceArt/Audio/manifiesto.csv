@@ -1,0 +1,131 @@
+archivo,fuente,tipo,lufs,pico_dbfs,duracion_s
+Musica/MUS_Nivel1.wav,childrens_march_theme/Children's March Theme.wav,musica,-14.0,-1.5,64.00
+Musica/MUS_Nivel1Urgente.wav,childrens_march_theme/Children's March Theme.wav,"musica (asetrate=44100*1.08,aresample=48000)",-14.0,-1.5,59.26
+Musica/MUS_Menu.wav,ice_cream_truck_theme/Childhood Flavors.ogg,musica,-14.0,-3.4,91.43
+UI/UI_Mover.wav,interface-sounds/select_001.ogg,sfx,-24.6,-1.0,0.04
+UI/UI_Confirmar.wav,interface-sounds/confirmation_001.ogg,sfx,-15.5,-1.0,0.29
+UI/UI_Bloqueado.wav,interface-sounds/error_004.ogg,sfx,-21.9,-1.0,0.10
+UI/UI_Tecla.wav,interface-sounds/click_001.ogg,sfx,-31.7,-1.1,0.10
+UI/UI_CuentaNumero.wav,interface-sounds/bong_001.ogg,sfx,-22.7,-1.0,0.12
+UI/UI_CuentaYa.wav,interface-sounds/confirmation_004.ogg,sfx,-12.2,-1.0,0.49
+SFX/SFX_Salto.wav,interface-sounds/maximize_003.ogg,sfx,-21.9,-1.1,0.21
+SFX/SFX_Aterrizaje.wav,impact-sounds/impactSoft_medium_000.ogg,sfx,-22.2,-1.0,0.12
+SFX/SFX_Paso_0.wav,impact-sounds/footstep_grass_000.ogg,sfx,-28.7,-1.0,0.77
+SFX/SFX_Paso_1.wav,impact-sounds/footstep_grass_001.ogg,sfx,-27.8,-1.0,0.67
+SFX/SFX_Paso_2.wav,impact-sounds/footstep_grass_002.ogg,sfx,-28.4,-1.0,0.69
+SFX/SFX_Paso_3.wav,impact-sounds/footstep_grass_003.ogg,sfx,-29.1,-1.0,0.67
+SFX/SFX_Paso_4.wav,impact-sounds/footstep_grass_004.ogg,sfx,-28.4,-1.0,0.59
+SFX/SFX_Reaparecer.wav,interface-sounds/maximize_006.ogg,sfx,-17.8,-1.0,0.38
+SFX/SFX_Pina.wav,interface-sounds/glass_002.ogg,sfx,-21.8,-1.0,0.12
+SFX/SFX_Basura.wav,impact-sounds/impactTin_medium_000.ogg,sfx,-26.6,-1.0,0.16
+SFX/SFX_GanarVida.wav,interface-sounds/confirmation_002.ogg,sfx,-14.5,-1.0,0.54
+SFX/SFX_Reloj.wav,interface-sounds/glass_001.ogg,sfx,-19.5,-1.0,0.28
+SFX/SFX_TicTac.wav,interface-sounds/tick_001.ogg,sfx,-29.7,-0.9,0.04
+SFX/SFX_TiroBasura.wav,interface-sounds/minimize_004.ogg,sfx,-15.8,-1.0,0.42
+SFX/SFX_BasuraEnTarro.wav,impact-sounds/impactMetal_light_000.ogg,sfx,-18.9,-1.0,0.37
+SFX/JNG_Victoria.wav,music-jingles/jingles_STEEL07.ogg,sfx,-15.1,-1.0,1.55
+SFX/JNG_Cansado.wav,music-jingles/jingles_PIZZI03.ogg,sfx,-11.2,-1.0,1.15
+SFX/JNG_Record.wav,music-jingles/jingles_STEEL01.ogg,sfx,-15.0,-1.0,1.38
+_Alternativas/UI_Mover__select_003.wav,interface-sounds/select_003.ogg,alternativa,-16.2,-1.0,0.38
+_Alternativas/UI_Mover__switch_002.wav,interface-sounds/switch_002.ogg,alternativa,-24.9,-1.0,0.61
+_Alternativas/UI_Confirmar__confirmation_003.wav,interface-sounds/confirmation_003.ogg,alternativa,-15.9,-1.0,0.32
+_Alternativas/UI_Bloqueado__error_002.wav,interface-sounds/error_002.ogg,alternativa,-22.0,-1.0,0.17
+_Alternativas/UI_CuentaNumero__tick_004.wav,interface-sounds/tick_004.ogg,alternativa,-21.7,-1.0,0.06
+_Alternativas/UI_CuentaNumero__pluck_001.wav,interface-sounds/pluck_001.ogg,alternativa,-25.7,-1.0,0.10
+_Alternativas/UI_CuentaYa__confirmation_002.wav,interface-sounds/confirmation_002.ogg,alternativa,-14.5,-1.0,0.54
+_Alternativas/UI_CuentaYa__jingles_HIT00.wav,music-jingles/jingles_HIT00.ogg,alternativa,-17.0,-1.0,0.28
+_Alternativas/SFX_Salto__maximize_001.wav,interface-sounds/maximize_001.ogg,alternativa,-12.4,-1.0,0.26
+_Alternativas/SFX_Salto__pluck_002.wav,interface-sounds/pluck_002.ogg,alternativa,-25.3,-1.0,0.16
+_Alternativas/SFX_Aterrizaje__impactSoft_heavy_000.wav,impact-sounds/impactSoft_heavy_000.ogg,alternativa,-21.7,-1.0,0.53
+_Alternativas/SFX_Tropiezo__impactSoft_heavy_000.wav,impact-sounds/impactSoft_heavy_000.ogg,alternativa,-21.7,-1.0,0.53
+_Alternativas/SFX_Tropiezo__impactPunch_medium_001.wav,impact-sounds/impactPunch_medium_001.ogg,alternativa,-19.4,-1.0,0.40
+_Alternativas/SFX_Reaparecer__drop_004.wav,interface-sounds/drop_004.ogg,alternativa,-22.8,-1.0,0.28
+_Alternativas/SFX_Reaparecer__maximize_005.wav,interface-sounds/maximize_005.ogg,alternativa,-14.4,-1.0,0.53
+_Alternativas/SFX_Pina__glass_005.wav,interface-sounds/glass_005.ogg,alternativa,-22.8,-1.0,0.13
+_Alternativas/SFX_Pina__pluck_001.wav,interface-sounds/pluck_001.ogg,alternativa,-25.7,-1.0,0.10
+_Alternativas/SFX_Pina__glass_003.wav,interface-sounds/glass_003.ogg,alternativa,-19.5,-1.0,0.12
+_Alternativas/SFX_Basura__impactTin_medium_002.wav,impact-sounds/impactTin_medium_002.ogg,alternativa,-27.9,-1.0,0.13
+_Alternativas/SFX_GanarVida__jingles_PIZZI00.wav,music-jingles/jingles_PIZZI00.ogg,alternativa,-14.1,-1.0,0.49
+_Alternativas/SFX_GanarVida__confirmation_003.wav,interface-sounds/confirmation_003.ogg,alternativa,-15.9,-1.0,0.32
+_Alternativas/SFX_Reloj__question_001.wav,interface-sounds/question_001.ogg,alternativa,-11.7,-1.0,0.49
+_Alternativas/SFX_TicTac__tick_002.wav,interface-sounds/tick_002.ogg,alternativa,-29.0,-0.9,0.02
+_Alternativas/SFX_TicTac__tick_004.wav,interface-sounds/tick_004.ogg,alternativa,-21.7,-1.0,0.06
+_Alternativas/SFX_TiroBasura__minimize_001.wav,interface-sounds/minimize_001.ogg,alternativa,-13.8,-1.0,0.26
+_Alternativas/SFX_TiroBasura__scroll_001.wav,interface-sounds/scroll_001.ogg,alternativa,-21.2,-1.1,1.00
+_Alternativas/SFX_BasuraEnTarro__impactPlate_light_000.wav,impact-sounds/impactPlate_light_000.ogg,alternativa,-24.7,-1.0,0.54
+_Alternativas/SFX_BasuraEnTarro__impactMetal_medium_000.wav,impact-sounds/impactMetal_medium_000.ogg,alternativa,-22.9,-1.0,0.27
+_Alternativas/JNG_Victoria__jingles_PIZZI07.wav,music-jingles/jingles_PIZZI07.ogg,alternativa,-12.6,-1.0,1.32
+_Alternativas/JNG_Victoria__jingles_NES00.wav,music-jingles/jingles_NES00.ogg,alternativa,-10.6,-1.0,1.76
+_Alternativas/JNG_Victoria__jingles_STEEL02.wav,music-jingles/jingles_STEEL02.ogg,alternativa,-14.8,-1.0,1.39
+_Alternativas/JNG_Cansado__jingles_SAX07.wav,music-jingles/jingles_SAX07.ogg,alternativa,-11.0,-1.0,1.74
+_Alternativas/JNG_Cansado__jingles_STEEL12.wav,music-jingles/jingles_STEEL12.ogg,alternativa,-14.6,-1.0,1.26
+_Alternativas/JNG_Cansado__jingles_PIZZI01.wav,music-jingles/jingles_PIZZI01.ogg,alternativa,-10.9,-1.0,1.00
+_Alternativas/JNG_Record__jingles_STEEL02.wav,music-jingles/jingles_STEEL02.ogg,alternativa,-14.8,-1.0,1.39
+_Alternativas/JNG_Record__jingles_STEEL03.wav,music-jingles/jingles_STEEL03.ogg,alternativa,-13.6,-1.0,1.39
+_Alternativas/JNG_Record__jingles_PIZZI12.wav,music-jingles/jingles_PIZZI12.ogg,alternativa,-12.0,-1.0,0.99
+Ambiente/AMB_Rio.wav,freesound/548767 steaq,ambiente,-14.1,-1.5,10.00
+Ambiente/AMB_Pajaros.wav,freesound/723913 Magnesus,ambiente,-14.0,-1.8,27.05
+SFX/SFX_Caida.wav,freesound/202753 sheepfilms 4.50-5.76 s,sfx,-9.4,-1.0,1.26
+_Alternativas/SFX_Caida__tramo_13s.wav,freesound/202753 sheepfilms 13.48-14.62 s,alternativa,-9.9,-1.0,1.14
+_Alternativas/SFX_Caida__tramo_3s.wav,freesound/202753 sheepfilms 2.72-4.18 s,alternativa,-9.7,-1.0,1.46
+SFX/SFX_Tropiezo.wav,Kenney impactPunch_medium_000 + minimize_006 (+70 ms),sfx,-17.4,-1.0,0.45
+_Alternativas/SFX_Tropiezo__golpe_solo.wav,Kenney impactPunch_medium_000 (el anterior),alternativa,-19.5,-1.0,0.43
+_Alternativas/SFX_Tropiezo__uhoh.wav,Kenney impactPunch_medium_000 + question_002,alternativa,-14.9,-1.0,0.43
+_Alternativas/SFX_Tropiezo__uhoh_grave.wav,Kenney impactPunch_medium_000 + question_004,alternativa,-15.1,-1.0,0.43
+Musica/MUS_Nivel2.wav,OGA Underwater Theme II (Cleyton Kauffman),musica,-14.0,-1.5,104.72
+Musica/MUS_Nivel2Urgente.wav,OGA Underwater Theme II +8 %,musica,-14.0,-1.5,96.97
+Musica/MUS_Nivel2Sala.wav,"OGA Kokopelli's Labyrinth Theme, Main Loop (Cleyton Kauffman)",musica,-14.0,-1.5,69.82
+Musica/MUS_Nivel3.wav,OGA Forest Whisper Theme (Cleyton Kauffman),musica,-14.0,-1.5,82.29
+Musica/MUS_Nivel3Urgente.wav,OGA Forest Whisper Theme +8 %,musica,-14.0,-1.5,76.19
+Musica/MUS_Nivel3Persecucion.wav,OGA RPG Battle Theme II (Cleyton Kauffman),musica,-14.0,-2.2,70.25
+Ambiente/AMB_Sala.wav,freesound/883869 Qvantor,ambiente,-14.0,-3.3,20.00
+Ambiente/AMB_Noche.wav,freesound/825635 NickTayloe,ambiente,-14.0,-4.5,160.00
+Ambiente/AMB_Agua.wav,freesound/852478 KolbyRFX,ambiente,-15.0,-1.5,98.66
+SFX/SFX_Chapuzon_0.wav,freesound/50623 vibe_crc 4.30+0.6 s,sfx,-18.0,-1.0,0.60
+SFX/SFX_Chapuzon_1.wav,freesound/50623 vibe_crc 5.41+0.6 s,sfx,-25.9,-1.0,0.60
+SFX/SFX_Chapuzon_2.wav,freesound/50623 vibe_crc 9.99+0.6 s,sfx,-23.5,-1.1,0.60
+SFX/SFX_Chapuzon_3.wav,freesound/50623 vibe_crc 13.97+0.6 s,sfx,-23.0,-1.0,0.60
+SFX/SFX_ChapuzonGrande.wav,freesound/442773 qubodup,sfx,-18.6,-1.0,2.17
+SFX/SFX_Brazada_0.wav,freesound/438845 craigsmith 2.30+0.55 s,sfx,-17.6,-1.0,0.55
+SFX/SFX_Brazada_1.wav,freesound/438845 craigsmith 6.62+0.55 s,sfx,-23.1,-1.0,0.55
+SFX/SFX_Brazada_2.wav,freesound/438845 craigsmith 8.87+0.55 s,sfx,-18.0,-1.0,0.55
+SFX/SFX_Burbujas.wav,freesound/199538 wjoojoo 2.0+0.8 s,sfx,-23.7,-1.0,0.80
+SFX/SFX_Succion.wav,freesound/199538 wjoojoo 10+1.2 s + Kenney minimize_004,sfx,-19.3,-1.0,1.20
+SFX/SFX_Chispazo.wav,freesound/160421 BigKahuna360 0+1.2 s,sfx,-13.5,-1.0,1.20
+SFX/SFX_Carrete.wav,freesound/507099 paulprit 0+2 s,sfx,-17.4,-1.0,2.00
+SFX/SFX_Corte_0.wav,"freesound/795697 randbsoundbites 0.27+0.25 s (+10 dB con limitador, pico -1.2 dBTP)",sfx,-20.5,-1.2,0.25
+SFX/SFX_Corte_1.wav,"freesound/795697 randbsoundbites 0.95+0.25 s (+10 dB con limitador, pico -1.2 dBTP)",sfx,-18.2,-1.2,0.25
+SFX/SFX_Destello.wav,freesound/880771 Qvantor,sfx,-14.5,-1.0,2.60
+SFX/SFX_Trampolin.wav,freesound/540790 magnuswaker (Boing 2),sfx,-21.4,-1.0,1.13
+SFX/SFX_Vapor.wav,freesound/438641 craigsmith 0.5+1.4 s,sfx,-17.3,-1.0,1.40
+SFX/SFX_TroncoRueda.wav,"freesound/488660 Fission9 al 70 % de velocidad (+10 dB con limitador, pico -1.2 dBTP)",sfx,-26.2,-1.2,9.17
+SFX/SFX_Quiebre.wav,freesound/669457 EricsSoundschmiede 0.38+1.95 s,sfx,-25.6,-0.9,1.95
+SFX/SFX_Ramita_0.wav,"freesound/637746 kyles 0.25+0.32 s (+10 dB con limitador, pico -1.2 dBTP)",sfx,-27.4,-1.2,0.32
+SFX/SFX_Ramita_1.wav,"freesound/637746 kyles 2.05+0.32 s (+10 dB con limitador, pico -1.2 dBTP)",sfx,-29.2,-1.2,0.32
+SFX/SFX_Ramita_2.wav,"freesound/637746 kyles 4.20+0.32 s (+10 dB con limitador, pico -1.2 dBTP)",sfx,-26.0,-1.2,0.32
+SFX/SFX_CantoLoica.wav,freesound/827197 JW_Audio 0.45+1.7 s,sfx,-17.4,-1.0,1.70
+SFX/SFX_Aplausos.wav,freesound/752709 Nox_Sound,sfx,-17.1,-1.0,3.00
+SFX/SFX_Crujido.wav,Kenney RPG Audio creak1,sfx,-15.8,-1.0,0.66
+SFX/SFX_Mazas.wav,Kenney impactPlate_heavy_000,sfx,-24.0,-1.0,0.49
+SFX/SFX_Pinchos.wav,Kenney impactMetal_light_002,sfx,-20.1,-1.0,0.23
+SFX/SFX_Rejilla.wav,"Kenney impactMetal_heavy_000 (+10 dB con limitador, pico -1.2 dBTP)",sfx,-21.8,-1.2,0.16
+SFX/SFX_TroncoCae.wav,Kenney impactWood_heavy_000 + impactSoft_heavy_000,sfx,-19.6,-1.0,0.53
+SFX/SFX_NidoArmar_0.wav,Kenney impactWood_light_000,sfx,-24.9,-1.0,0.26
+SFX/SFX_NidoArmar_1.wav,Kenney impactWood_light_001,sfx,-27.2,-1.0,0.26
+SFX/SFX_NidoArmar_2.wav,Kenney impactWood_light_002,sfx,-24.7,-1.0,0.26
+SFX/SFX_RamitaVuela.wav,Kenney minimize_004,sfx,-15.8,-1.0,0.42
+SFX/JNG_Triste.wav,Kenney jingles_SAX07,sfx,-11.0,-1.0,1.74
+SFX/JNG_Pulgar.wav,Kenney jingles_PIZZI07,sfx,-12.6,-1.0,1.32
+SFX/JNG_Fiesta.wav,Kenney jingles_NES00,sfx,-10.6,-1.0,1.76
+_Alternativas/SFX_Chispazo__zap_corto.wav,freesound/512471 michael_grinnell,alternativa,-16.9,-1.0,0.22
+_Alternativas/SFX_Corte__tijera_papel.wav,freesound/489993 falcospizaetus,alternativa,-31.4,-1.0,0.93
+_Alternativas/SFX_Trampolin__boing_8bit.wav,freesound/878316 Qvantor,alternativa,-15.9,-1.0,0.64
+_Alternativas/SFX_Salto__boing_corto.wav,freesound/540790 magnuswaker 0+0.45 s,alternativa,-19.7,-1.0,0.45
+_Alternativas/SFX_TroncoRueda__boulder.wav,freesound/807186 sound368,alternativa,-14.7,-1.0,0.81
+_Alternativas/SFX_CantoLoica__gorrion.wav,freesound/466172 georgisound 3+2.5 s,alternativa,-17.4,-1.0,2.50
+_Alternativas/SFX_Crujido__creak2.wav,Kenney creak2,alternativa,-16.8,-1.0,0.83
+_Alternativas/JNG_Triste__PIZZI03.wav,Kenney jingles_PIZZI03,alternativa,-11.2,-1.0,1.15
+_Alternativas/JNG_Pulgar__STEEL02.wav,Kenney jingles_STEEL02,alternativa,-14.8,-1.0,1.39
+_Alternativas/JNG_Fiesta__STEEL07.wav,Kenney jingles_STEEL07,alternativa,-15.1,-1.0,1.55
+UI/UI_Borrar.wav,interface-sounds/back_002.ogg,sfx,-24.5,-1.0,0.09
+_Alternativas/UI_Borrar__back_004.wav,interface-sounds/back_004.ogg,alternativa,-24.9,-1.0,0.09

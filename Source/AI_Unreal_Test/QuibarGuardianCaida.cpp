@@ -1,5 +1,6 @@
 #include "QuibarGuardianCaida.h"
 
+#include "QuibarAudioSubsystem.h"
 #include "QuibarGIAcceso.h"
 #include "QuibarParedesCorredor.h"
 #include "Components/CapsuleComponent.h"
@@ -188,6 +189,11 @@ void AQuibarGuardianCaida::DarCaida(ACharacter* Pj)
 		}
 	}
 
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->AnunciarCaida();
+	}
+
 	Estado = EEstado::Reapareciendo;
 	InicioReaparicion = TiempoReloj;
 	if (!QuibarGI::Llamar(Pj, TEXT("Caer")))
@@ -217,6 +223,11 @@ void AQuibarGuardianCaida::TerminarReaparicion(ACharacter* Pj)
 		{
 			Mov->StopMovementImmediately();
 		}
+	}
+
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::Reaparecer);
 	}
 
 	FinInmunidad = TiempoReloj + InmunidadTrasReaparecer;

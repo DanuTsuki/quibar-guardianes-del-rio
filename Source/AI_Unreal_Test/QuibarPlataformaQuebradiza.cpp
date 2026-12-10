@@ -1,4 +1,5 @@
 #include "QuibarPlataformaQuebradiza.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -110,6 +111,10 @@ void AQuibarPlataformaQuebradiza::BeginPlay()
 
 void AQuibarPlataformaQuebradiza::IniciarAviso(const FVector& Punto)
 {
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::Crujido);
+	}
 	Fase = EFase::Aviso;
 	Reloj = 0.f;
 	// Las piezas más cercanas a quien pisó caen primero.
@@ -131,6 +136,10 @@ void AQuibarPlataformaQuebradiza::IniciarAviso(const FVector& Punto)
 
 void AQuibarPlataformaQuebradiza::IniciarCaida()
 {
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::Quiebre);
+	}
 	Fase = EFase::Cayendo;
 	Reloj = 0.f;
 	Suelo->SetCollisionProfileName(TEXT("NoCollision"));	// deja de sostener

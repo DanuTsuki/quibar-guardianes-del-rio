@@ -1,4 +1,5 @@
 #include "QuibarPersonajeLibre.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -398,6 +399,10 @@ void AQuibarPersonajeLibre::Caer(bool bUsarDestino, FVector Destino, float Guina
 	// Una caída durante un tropiezo manda: se cancela para que no devuelva el control a mitad de la caída.
 	GetWorldTimerManager().ClearTimer(TimerTropiezo);
 	Tropezando = false;
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->AnunciarCaida();
+	}
 	TerminarParpadeo();
 	bCayendo = true;
 	bUsarDestinoPend = bUsarDestino;
@@ -471,6 +476,10 @@ void AQuibarPersonajeLibre::Tropezar()
 	}
 	Tropezando = true;
 	BloquearControl(true);
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->AnunciarDanio(EQuibarSonido::Tropiezo);
+	}
 
 	QuibarGI::Llamar(GI, TEXT("QuitarVida"));
 	// Igual que en `Caer`: la partida solo se acaba con 0 vidas.
@@ -506,6 +515,10 @@ void AQuibarPersonajeLibre::TerminarParpadeo()
 
 void AQuibarPersonajeLibre::TerminarCaida()
 {
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::Reaparecer);
+	}
 	const float Ahora = GetWorld()->GetTimeSeconds();
 	FVector Punto = PuntoReaparicion;
 	float Yaw = RotacionReaparicion.Yaw;

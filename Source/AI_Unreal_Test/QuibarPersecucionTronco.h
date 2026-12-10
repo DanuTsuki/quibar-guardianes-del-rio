@@ -107,6 +107,8 @@ public:
 private:
 	enum class EFase : uint8 { Espera, Cayendo, Persiguiendo, CineCorrer, CineSalto, Despenando, Arrollando, Terminado };
 	EFase Fase = EFase::Espera;
+	/** Segundos entre que el tronco empieza a despeñarse y su chapuzón en el agua. */
+	float RetardoChapuzonTronco = 0.9f;
 	bool bCineActiva = false;
 
 	// Ruta (línea central del corredor)
@@ -141,5 +143,7 @@ private:
 	void PonerTronco(float S, float ZExtra);
 	void TerminarCine(AQuibarPersonajeLibre* J);
 	void Cancelar(AQuibarPersonajeLibre* J);
+	/** Música de persecución y sonidos del tronco según el paso de una fase a otra. */
+	void SonarCambioFase(EFase Antes);
 	void ActualizarCamaraCine();
 };

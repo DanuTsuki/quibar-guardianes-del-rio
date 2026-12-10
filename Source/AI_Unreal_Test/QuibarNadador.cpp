@@ -1,4 +1,5 @@
 #include "QuibarNadador.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "QuibarLimitesCamara.h"
 #include "QuibarNadoGameMode.h"
@@ -507,6 +508,10 @@ void AQuibarNadador::Atrapar()
 	}
 	bAtrapado = true;
 	bControlActivo = false;
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->AnunciarDanio(EQuibarSonido::Carrete);
+	}
 	UCharacterMovementComponent* Mov = GetCharacterMovement();
 	Mov->StopMovementImmediately();
 	Mov->DisableMovement();
@@ -527,6 +532,10 @@ void AQuibarNadador::Picar(const FVector& Desde)
 	}
 	Invulnerable = DuracionInvulnerable;
 	Golpear();
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->AnunciarDanio(EQuibarSonido::Tropiezo);
+	}
 	// Sale despedido hacia el lado contrario del bicho (en el plano de la pantalla).
 	const float Lado = GetActorLocation().X >= Desde.X ? 1.f : -1.f;
 	// Empujón corto y controlado (no un lanzamiento de física: en el agua no hay roce y no se detenía).
@@ -569,6 +578,10 @@ void AQuibarNadador::IniciarCaida()
 	}
 	bCaido = true;
 	TCaido = 0.f;
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->AnunciarCaida();
+	}
 	TumbadoCaida = 0.f;
 	bControlActivo = false;
 	StopJumping();
@@ -585,6 +598,10 @@ void AQuibarNadador::IniciarCaida()
 void AQuibarNadador::TerminarCaida()
 {
 	bCaido = false;
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::Reaparecer);
+	}
 	TumbadoCaida = 0.f;
 	FVector Destino = BaseApoyo.IsValid() ? BaseApoyo->GetComponentTransform().TransformPosition(ApoyoLocal) : UltimoApoyo;
 	Destino.Z += 30.f;
@@ -721,6 +738,13 @@ void AQuibarNadador::SetModoTierra(bool bTierra)
 	bModoTierra = bTierra;
 	AplicarModo();
 	bCambiandoModo = false;
+	// Salir del agua (sala a pie) o volver a ella: chapuzón y cambio de música y ambiente.
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::Chapuzon);
+		Audio->CambiarMusica(bTierra ? EQuibarMusica::Nivel2Sala : EQuibarMusica::Nivel2);
+		Audio->CambiarAmbiente(bTierra ? EQuibarAmbiente::Sala : EQuibarAmbiente::Agua);
+	}
 }
 
 void AQuibarNadador::TeletransportarA(const FVector& Destino, bool bTierra)
@@ -752,6 +776,10 @@ void AQuibarNadador::Electrocutar(const FVector& Destino)
 		return;
 	}
 	bElectrocutado = true;
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->AnunciarDanio(EQuibarSonido::Chispazo);
+	}
 	if (AQuibarNadoGameMode* Partida = GetWorld()->GetAuthGameMode<AQuibarNadoGameMode>())
 	{
 		Partida->QuitarVida();

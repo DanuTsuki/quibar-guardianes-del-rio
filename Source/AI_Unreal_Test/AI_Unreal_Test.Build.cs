@@ -26,6 +26,12 @@ public class AI_Unreal_Test : ModuleRules
 			}
 		}
 
+		// Solo editor: Quibar.Audio.Importar (importa los WAV de SourceArt/Audio). Ver QuibarAudioEditor.cpp.
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "AssetTools" });
+		}
+
 		// SDL3 (licencia zlib): lee PS4, PS5 y otros mandos que no son XInput. Ver QuibarMandos.
 		string Sdl = Path.Combine(ModuleDirectory, "..", "ThirdParty", "SDL3Quibar");
 		PrivateIncludePaths.Add(Path.Combine(Sdl, "include"));

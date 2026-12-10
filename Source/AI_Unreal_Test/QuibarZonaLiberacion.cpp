@@ -1,4 +1,5 @@
 #include "QuibarZonaLiberacion.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
@@ -116,6 +117,12 @@ void AQuibarZonaLiberacion::IntentarCompletar(AQuibarNadador* Nadador)
 		{
 			It->Bailar();
 		}
+	}
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->DetenerMusica(0.6f);
+		Audio->ReproducirSFX(EQuibarSonido::JingleVictoria);
+		Audio->ReproducirSFX(EQuibarSonido::Aplausos);
 	}
 	Nadador->Celebrar();
 	Brillo->SetIntensity(IntensidadBrillo * 2.5f);

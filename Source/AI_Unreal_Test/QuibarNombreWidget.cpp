@@ -1,6 +1,8 @@
 #include "QuibarNombreWidget.h"
 #include "QuibarGlifoWidget.h"
 #include "QuibarFiltroNombres.h"
+#include "QuibarAudioSubsystem.h"
+#include "Misc/ScopeExit.h"
 #include "QuibarSelectorController.h"
 #include "QuibarUiHelpers.h"
 #include "QuibarUiPack.h"
@@ -280,9 +282,17 @@ void UQuibarNombreWidget::Escribir(TCHAR Letra)
 	if (Nombre.Len() >= MaxLetras)
 	{
 		Temblor = 1.f;	// lleno: la placa se sacude
+		if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+		{
+			Audio->ReproducirSFX(EQuibarSonido::UI_Bloqueado);
+		}
 		return;
 	}
 	Nombre.AppendChar(TChar<TCHAR>::ToUpper(Letra));
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::UI_Tecla);
+	}
 	PopCasilla[Nombre.Len() - 1] = 1.f;
 	if (Nombre.Len() >= MaxLetras)
 	{
@@ -301,6 +311,10 @@ void UQuibarNombreWidget::Borrar()
 	}
 	Nombre.LeftChopInline(1);
 	ZorroPulso = 0.5f;
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::UI_Borrar);
+	}
 	ActualizarCasillas();
 }
 
@@ -341,6 +355,10 @@ void UQuibarNombreWidget::Confirmar()
 	{
 		Temblor = 1.f;
 		Avisar(TEXT("¡Escribe al menos una letra!"));
+		if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+		{
+			Audio->ReproducirSFX(EQuibarSonido::UI_Bloqueado);
+		}
 		return;
 	}
 	if (QuibarFiltroNombres::EsOfensivo(Nombre))
@@ -350,12 +368,20 @@ void UQuibarNombreWidget::Confirmar()
 		ActualizarCasillas();
 		Temblor = 1.f;
 		Avisar(TEXT("Ese apodo no está permitido. ¡Prueba con otro!"));
+		if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+		{
+			Audio->ReproducirSFX(EQuibarSonido::UI_Bloqueado);
+		}
 		AvisoRestante = 2.6f;
 		return;
 	}
 	ActualizarCasillas();
 	TSaludo = 0.f;
 	CajaTeclado->SetVisibility(ESlateVisibility::Hidden);
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::UI_Confirmar);
+	}
 	TxtSaludo->SetText(FText::FromString(FString::Printf(TEXT("¡HOLA, %s!"), *Nombre)));
 	TxtSaludo->SetVisibility(ESlateVisibility::HitTestInvisible);
 	TxtSubtitulo->SetText(FText::FromString(TEXT("¡Mucha suerte, guardián del río!")));
@@ -392,6 +418,18 @@ void UQuibarNombreWidget::Mover(int32 DFila, int32 DCol)
 	{
 		return;
 	}
+	// Suena solo si la selección cambió de tecla (en un borde no se mueve).
+	const int32 SeleccionAntes = Seleccion;
+	ON_SCOPE_EXIT
+	{
+		if (Seleccion != SeleccionAntes)
+		{
+			if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+			{
+				Audio->ReproducirSFX(EQuibarSonido::UI_Mover);
+			}
+		}
+	};
 	const FTecla& Actual = Teclas[Seleccion];
 	if (DCol != 0)
 	{

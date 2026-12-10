@@ -1,4 +1,5 @@
 #include "QuibarRedRescate.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
@@ -157,6 +158,10 @@ void AQuibarRedRescate::ActualizarMinijuego(float Dt, APlayerController* PC)
 	{
 		Progreso += 1.f / FMath::Max(PulsacionesParaCortar, 1);
 		Sacudida = 1.f;
+		if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+		{
+			Audio->ReproducirSFX(EQuibarSonido::Corte);
+		}
 		if (Barra)
 		{
 			Barra->Pulsar();
@@ -268,6 +273,10 @@ void AQuibarRedRescate::Cortar()
 	}
 	bLiberado = true;
 	bCortando = false;
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::Destello);
+	}
 	QuitarBarra();
 	TLiberado = 0.f;
 	Zona->SetCollisionEnabled(ECollisionEnabled::NoCollision);

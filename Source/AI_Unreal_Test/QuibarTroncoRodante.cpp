@@ -1,4 +1,5 @@
 #include "QuibarTroncoRodante.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -87,6 +88,11 @@ bool AQuibarTroncoRodante::BuscarSuelo(const FVector& Centro, float& OutZ) const
 
 void AQuibarTroncoRodante::Activar()
 {
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::TroncoCae);
+		Audio->ReproducirSFX(EQuibarSonido::TroncoRueda);
+	}
 	Fase = EFase::Cayendo;
 	RelojFase = 0.f;
 	Malla->SetVisibility(true);

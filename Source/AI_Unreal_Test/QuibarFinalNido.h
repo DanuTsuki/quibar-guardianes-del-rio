@@ -184,6 +184,8 @@ private:
 	EFase Fase = EFase::Espera;
 	int32 NidoElegido = 1;
 	bool bAveLlego = false;
+	/** Ramitas que ya sonaron al salir volando hacia el nido. */
+	int32 RamitasSonadas = 0;
 	bool bVolvio = false;
 	bool bPanelMostrado = false;
 	/** Cinemática hacia la represa en curso (empieza al terminar el ciclo del ave). */

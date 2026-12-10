@@ -114,6 +114,16 @@ no leerlo entero.
    Cuando `TcpTestSucceeded` es True las herramientas `mcp__unreal__*` vuelven a responder (`get_current_level` para comprobar). El editor puede abrir otro nivel: cargar `/Game/lvl2` con `SceneTools.load_level` (comprobar antes con `AssetTools.is_dirty` que el abierto no tenga cambios sin guardar).
 4. Tras recompilar, las propiedades nuevas de las clases C++ ya existen: asignarlas con `ObjectTools.set_properties` (valores como string JSON; referencias a actores como `refPath`) y volver a guardar.
 
+## Escribir en la consola (Cmd) del editor por MCP (10-12-2026)
+
+No hay herramienta para ejecutar comandos de consola: se escriben en el cuadro "Cmd" de la barra inferior con
+`SlateInspectorToolset.Type(ref, texto, submit=True)`. El `ref` del cuadro se busca en cada sesión del editor (`Snapshot`, `textbox` junto a `"Cmd"`).
+- **Nunca enviar `Ctrl+A`, `Retroceso` ni `Supr` con `PressKey` para "limpiar" el cuadro.** Si el foco no está en el cuadro (por ejemplo, justo
+  después de abrir el editor o de un PIE), van al visor: `Ctrl+A` selecciona todos los actores y `Retroceso` los **borra** (pasó el 10-12-2026 en
+  `lvl_selector`: 49 actores; se recuperaron con `TRANSACTION UNDO` porque aún no se había guardado). Si el texto se pega con el anterior, repetir.
+- Para deshacer por consola: `TRANSACTION UNDO` (comprobar en el log `LogEditorTransaction: Undo …`).
+- Las teclas simuladas por Slate no llegan al `PlayerController` (`WasInputKeyJustPressed`), pero sí a los widgets UMG con foco (pantalla del nombre).
+
 ## Importar FBX al proyecto por MCP (procedimiento de Claude)
 
 No hay herramienta de importar FBX en `AssetTools`; se usa **`editor_toolset.toolsets.static_mesh.StaticMeshTools.import_file`** (es lo que se usó para los mapas y los packs):

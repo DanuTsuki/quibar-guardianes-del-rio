@@ -1,4 +1,5 @@
 #include "QuibarSelectorController.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "Camera/CameraActor.h"
 #include "Engine/PointLight.h"
@@ -441,6 +442,8 @@ void AQuibarSelectorController::Mover(int32 Delta)
 		AvanzarDePanoramica();
 		return;
 	}
+	const int32 NivelAntes = IndiceNivel;
+	const int32 DificultadAntes = IndiceDificultad;
 	if (Fase == EFaseSelector::Niveles)
 	{
 		IndiceNivel = FMath::Clamp(IndiceNivel + Delta, 0, 2);
@@ -449,23 +452,42 @@ void AQuibarSelectorController::Mover(int32 Delta)
 	{
 		IndiceDificultad = FMath::Clamp(IndiceDificultad + Delta, 0, 2);
 	}
+	if (IndiceNivel != NivelAntes || IndiceDificultad != DificultadAntes)
+	{
+		SonarUI(EQuibarSonido::UI_Mover);
+	}
+}
+
+void AQuibarSelectorController::SonarUI(EQuibarSonido Sonido) const
+{
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(Sonido);
+	}
 }
 
 void AQuibarSelectorController::Aceptar()
 {
 	if (Fase == EFaseSelector::Panoramica)
 	{
+		SonarUI(EQuibarSonido::UI_Confirmar);
 		AvanzarDePanoramica();
 	}
 	else if (Fase == EFaseSelector::Niveles)
 	{
 		if (NivelDisponible(IndiceNivel))
 		{
+			SonarUI(EQuibarSonido::UI_Confirmar);
 			Fase = EFaseSelector::Dificultad;
+		}
+		else
+		{
+			SonarUI(EQuibarSonido::UI_Bloqueado);
 		}
 	}
 	else if (Fase == EFaseSelector::Dificultad)
 	{
+		SonarUI(EQuibarSonido::Cuenta_Ya);
 		DificultadElegida = IndiceDificultad;
 		UltimoNivel = IndiceNivel;
 		bVieneDelSelector = true;
@@ -487,10 +509,12 @@ void AQuibarSelectorController::Volver()
 {
 	if (Fase == EFaseSelector::Dificultad)
 	{
+		SonarUI(EQuibarSonido::UI_Borrar);
 		Fase = EFaseSelector::Niveles;
 	}
 	else if (Fase == EFaseSelector::Niveles)
 	{
+		SonarUI(EQuibarSonido::UI_Borrar);
 		Fase = EFaseSelector::Panoramica;
 		Tiempo = -1000.f; // se queda en panorámica hasta que se pulse algo
 		NombreJugador.Empty(); // la panorámica es el reposo del kiosco: el próximo visitante dirá su nombre

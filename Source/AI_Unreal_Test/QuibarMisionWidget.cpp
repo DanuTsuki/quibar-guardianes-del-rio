@@ -1,5 +1,6 @@
 #include "QuibarMisionWidget.h"
 #include "QuibarGlifoWidget.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "QuibarPuntaje.h"
 #include "QuibarSaveGame.h"
@@ -314,6 +315,10 @@ void UQuibarMisionWidget::NativeTick(const FGeometry& Geometria, float Dt)
 		PasoCuenta = Paso;
 		static const TCHAR* Textos[4] = { TEXT("3"), TEXT("2"), TEXT("1"), TEXT("¡YA!") };
 		TxtCuenta->SetText(FText::FromString(Textos[Paso]));
+		if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+		{
+			Audio->ReproducirSFX(Paso < 3 ? EQuibarSonido::Cuenta_Numero : EQuibarSonido::Cuenta_Ya);
+		}
 	}
 	const float Local = Paso < 3 ? FMath::Fmod(TiempoCuenta, Duracion) / Duracion : (TiempoCuenta - 3.f * Duracion) / DuracionYa;
 	TxtCuenta->SetRenderScale(FVector2D(FMath::Lerp(1.5f, 1.f, FMath::Clamp(Local * 3.f, 0.f, 1.f)) * (Paso == 3 ? 0.55f : 1.f)));

@@ -1,4 +1,5 @@
 #include "QuibarPlataformaTrampa.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "QuibarNadador.h"
 #include "QuibarPlataformasDatos.inl"
@@ -155,6 +156,10 @@ void AQuibarPlataformaTrampa::Danar(AQuibarNadador* N)
 	const FVector Destino = GetActorLocation() + FVector(Lado * (MediaLongitud - 70.f), 0.f, 115.f);
 	N->FijarPuntoReaparicion(Destino);
 	N->Reaparecer();
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->AnunciarDanio(EQuibarSonido::Pinchos);
+	}
 	EnfriamientoDanio = 0.9f;
 }
 
@@ -207,6 +212,10 @@ void AQuibarPlataformaTrampa::Tick(float DeltaTime)
 			{
 				EstadoRejilla = 1;
 				TiempoRejilla = 0.f;
+				if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+				{
+					Audio->ReproducirSFX(EQuibarSonido::Crujido);
+				}
 			}
 		}
 		TiempoRejilla += DeltaTime;
@@ -217,6 +226,10 @@ void AQuibarPlataformaTrampa::Tick(float DeltaTime)
 			{
 				EstadoRejilla = 2;
 				TiempoRejilla = 0.f;
+				if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+				{
+					Audio->ReproducirSFX(EQuibarSonido::Rejilla);
+				}
 			}
 		}
 		else if (EstadoRejilla == 2)
@@ -250,6 +263,10 @@ void AQuibarPlataformaTrampa::Tick(float DeltaTime)
 		{
 			N->LaunchCharacter(FVector(0.f, 0.f, FuerzaRebote), false, true);
 			EnfriamientoRebote = 0.5f;
+			if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+			{
+				Audio->ReproducirSFX(EQuibarSonido::Trampolin);
+			}
 		}
 		break;
 	case 9:

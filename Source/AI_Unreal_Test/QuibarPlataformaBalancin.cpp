@@ -1,4 +1,5 @@
 #include "QuibarPlataformaBalancin.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "Components/PrimitiveComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -69,6 +70,10 @@ void AQuibarPlataformaBalancin::Tick(float DeltaTime)
 	{
 		bAtraviesa = true;
 		Volcada = TiempoVolcada;
+		if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+		{
+			Audio->ReproducirSFX(EQuibarSonido::Crujido);
+		}
 		Malla->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	}
 	else if (bAtraviesa && Volcada <= 0.f && FMath::Abs(Angulo) < 3.f)

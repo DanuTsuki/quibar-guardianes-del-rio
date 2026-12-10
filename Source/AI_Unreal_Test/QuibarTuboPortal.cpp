@@ -1,4 +1,5 @@
 #include "QuibarTuboPortal.h"
+#include "QuibarAudioSubsystem.h"
 
 #include "QuibarFundidoWidget.h"
 #include "QuibarNadador.h"
@@ -81,6 +82,10 @@ void AQuibarTuboPortal::AlEntrar(UPrimitiveComponent* Comp, AActor* Otro, UPrimi
 	}
 	bEnCurso = true;
 	Viajero = Nadador;
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::Succion);
+	}
 	Nadador->SetControlActivo(false);
 	Nadador->GetMovementComponent()->StopMovementImmediately();
 

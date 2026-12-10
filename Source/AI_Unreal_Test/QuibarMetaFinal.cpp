@@ -1,5 +1,6 @@
 #include "QuibarMetaFinal.h"
 #include "QuibarPuntaje.h"
+#include "QuibarAudioSubsystem.h"
 #include "QuibarAnimadorTierra.h"
 #include "QuibarFinNivelWidget.h"
 #include "QuibarGIAcceso.h"
@@ -116,6 +117,10 @@ void AQuibarMetaFinal::Lanzar()
 	{
 		Animador->Lanzar();
 	}
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::TiroBasura);
+	}
 
 	FVuelo V;
 	V.Inicio = Runner->GetActorLocation() + FVector(FMath::FRandRange(-20.f, 20.f), FMath::FRandRange(-20.f, 20.f), 70.f);
@@ -145,6 +150,10 @@ void AQuibarMetaFinal::Aterrizar(const FVuelo& Vuelo)
 	}
 	++Aterrizadas;
 	Pulso = 1.f;
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->ReproducirSFX(EQuibarSonido::BasuraEnTarro);
+	}
 	if (UQuibarFinNivelWidget* W = Widget.Get())
 	{
 		W->SumarLata();
@@ -235,6 +244,12 @@ void AQuibarMetaFinal::SaltarAlFinal()
 void AQuibarMetaFinal::MostrarResumen()
 {
 	bResumenMostrado = true;
+	if (UQuibarAudioSubsystem* Audio = UQuibarAudioSubsystem::Obtener(this))
+	{
+		Audio->DetenerMusica(0.4f);
+		Audio->ReproducirSFX(EQuibarSonido::JingleVictoria);
+		Audio->ReproducirSFX(EQuibarSonido::Aplausos);
+	}
 
 	if (APawn* Runner = Corredor.Get())
 	{

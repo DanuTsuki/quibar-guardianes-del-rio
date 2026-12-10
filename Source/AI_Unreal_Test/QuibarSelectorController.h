@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "QuibarAudioTipos.h"
 #include "QuibarSelectorController.generated.h"
 
 class ACameraActor;
@@ -166,6 +167,8 @@ private:
 	double SueloEn(double X, double Y, double ZPorDefecto) const;
 	void ObjetivoCamara(FVector& OutLoc, FRotator& OutRot) const;
 	void Mover(int32 Delta);
+	/** Sonido de interfaz del selector (mover, confirmar, volver, no disponible). */
+	void SonarUI(EQuibarSonido Sonido) const;
 	void Aceptar();
 	void Volver();
 	void AbrirNivel();
