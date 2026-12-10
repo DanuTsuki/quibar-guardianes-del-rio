@@ -2,6 +2,9 @@
 #include "QuibarUiPack.h"
 #include "Components/HorizontalBox.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerStart.h"
+#include "EngineUtils.h"
+#include "QuibarFinalNido.h"
 
 void UQuibarHudNivel3Widget::CrearContadores(UHorizontalBox* Fila, const UQuibarUiPack* P)
 {
@@ -16,6 +19,20 @@ UTexture2D* UQuibarHudNivel3Widget::IconoMeta(const UQuibarUiPack* P) const
 
 bool UQuibarHudNivel3Widget::ProgresoPropio(float& Salida)
 {
+	// Inicio y fin reales del mapa: el PlayerStart y el nido final (AQuibarFinalNido). YInicio/YFin quedan solo de respaldo,
+	// porque al cambiar el mapa (v5) los valores fijos dejaban la barra empezando a la mitad.
+	if (!bExtremosLeidos && GetWorld())
+	{
+		bExtremosLeidos = true;
+		if (TActorIterator<APlayerStart> It(GetWorld()); It)
+		{
+			YInicio = It->GetActorLocation().Y;
+		}
+		if (TActorIterator<AQuibarFinalNido> It(GetWorld()); It)
+		{
+			YFin = It->GetActorLocation().Y;
+		}
+	}
 	const APawn* Jugador = GetOwningPlayerPawn();
 	if (!Jugador || FMath::IsNearlyEqual(YInicio, YFin))
 	{

@@ -183,6 +183,11 @@ void UQuibarHudWidget::CrearContadores(UHorizontalBox* Fila, const UQuibarUiPack
 
 UTexture2D* UQuibarHudWidget::IconoMeta(const UQuibarUiPack* P) const
 {
+	// Nivel 2 (río): la meta es dejar al pez con su familia, no reciclar.
+	if (bModoRio && P->FamiliaPeces)
+	{
+		return P->FamiliaPeces;
+	}
 	return P->Tarro;
 }
 

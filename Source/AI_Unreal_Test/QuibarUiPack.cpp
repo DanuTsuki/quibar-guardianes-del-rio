@@ -21,6 +21,7 @@ UQuibarUiPack::UQuibarUiPack()
 	QUIBAR_PACK(Vaso, "Vaso");
 	QUIBAR_PACK(Barril, "Barril");
 	QUIBAR_PACK(Tarro, "Tarro");
+	QUIBAR_PACK(FamiliaPeces, "FamiliaPeces");
 	QUIBAR_PACK(CorazonLleno, "CorazonLleno");
 	QUIBAR_PACK(CorazonVacio, "CorazonVacio");
 	QUIBAR_PACK(Cronometro, "Cronometro");

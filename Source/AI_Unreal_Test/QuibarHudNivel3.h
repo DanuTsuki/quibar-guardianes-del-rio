@@ -16,7 +16,8 @@ class AI_UNREAL_TEST_API UQuibarHudNivel3Widget : public UQuibarHudWidget
 	GENERATED_BODY()
 
 public:
-	/** Y del mundo donde empieza el camino y donde termina (el camino va hacia -Y). */
+	/** Y del mundo donde empieza el camino y donde termina (el camino va hacia -Y). Respaldo: en juego se reemplazan por la Y del
+	 *  PlayerStart y la del AQuibarFinalNido del mapa. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quibar|HUD")
 	float YInicio = 13300.f;
 
@@ -24,6 +25,9 @@ public:
 	float YFin = -16000.f;
 
 protected:
+	/** Ya se leyeron el PlayerStart y el nido del mapa (ver ProgresoPropio). */
+	bool bExtremosLeidos = false;
+
 	virtual void CrearContadores(UHorizontalBox* Fila, const UQuibarUiPack* P) override;
 	virtual UTexture2D* IconoMeta(const UQuibarUiPack* P) const override;
 	virtual bool ProgresoPropio(float& Salida) override;

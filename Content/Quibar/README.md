@@ -316,7 +316,7 @@ Ver `Source/AI_Unreal_Test/QuibarPuntaje.h`: bono = segundos ganados sobre el ti
 ### Ramita recolectable (nivel 3, 11-11-2026)
 - `AQuibarRamita` (C++, `QuibarRamita.h`): recolectable que suma `Valor` (1) a `Elementos` del GI; malla `/Game/Quibar/Meshes/SM_Ramita` (material `M_Ramita`, paleta `T_Ramita`). 50 instancias `Ramita_00…49` en `lvl3` (máximo permitido: 50). Conversor: `SourceArt/glb2obj_ramita.py`.
 - Brillo: `M_Ramita` (emisivo, parámetro `Brillo`) + destello en estrella en `AQuibarRamita`.
-- HUD del nivel 3: `UQuibarHudNivel3Widget` (hijo de `UQuibarHudWidget`; ramitas + pajarera, avance por Y) usado por `AQuibarPlayerControllerNivel3` (lo asigna `AQuibarNivel3GameMode`). Iconos `T_Pack_Ramita`/`T_Pack_Pajarera`.
+- HUD del nivel 3: `UQuibarHudNivel3Widget` (hijo de `UQuibarHudWidget`; ramitas + pajarera, avance por Y, del `PlayerStart` al `AQuibarFinalNido` del mapa) usado por `AQuibarPlayerControllerNivel3` (lo asigna `AQuibarNivel3GameMode`). Iconos `T_Pack_Ramita`/`T_Pack_Pajarera`. En el nivel 2 la meta de la barra es `T_Pack_FamiliaPeces` (`IconoMeta` con `bModoRio`; generado con `SourceArt/Iconos/gen_icono_familia_peces.py`).
 
 ### Final del nivel 3: nido + Loica (11-11-2026)
 - `AQuibarFinalNido` (zona + nido + ramitas voladoras; `ForzarNido` 1..3 para probar) y `AQuibarLoica` (ave articulada con 4 escenas; `bAutoReproducir`/`EscenaInicial` para probar). Assets en `/Game/Quibar/Final`. Conversor: `SourceArt/glb2loica.py`.

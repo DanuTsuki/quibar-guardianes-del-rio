@@ -26,6 +26,7 @@ public:
 	UPROPERTY() TObjectPtr<UTexture2D> Vaso;	// recolectable único del juego (vaso desechable)
 	UPROPERTY() TObjectPtr<UTexture2D> Barril;	// tarro contaminante del río (nivel 2)
 	UPROPERTY() TObjectPtr<UTexture2D> Tarro;
+	UPROPERTY() TObjectPtr<UTexture2D> FamiliaPeces;	// meta del nivel 2: devolver el pez a su familia
 	UPROPERTY() TObjectPtr<UTexture2D> CorazonLleno;
 	UPROPERTY() TObjectPtr<UTexture2D> CorazonVacio;
 	UPROPERTY() TObjectPtr<UTexture2D> Cronometro;
