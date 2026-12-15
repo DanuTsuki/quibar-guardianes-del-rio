@@ -135,6 +135,13 @@ void AQuibarPlayerController::PlayerTick(float DeltaTime)
 	{
 		return;
 	}
+	// Mientras la pantalla de carga (con el dato curioso) sigue abierta no se cuenta: antes la misión volvía al
+	// inicio a los ~20 s de verse, porque los ~10 s de carga ya se habían descontado (visto el 14-12-2026).
+	if (UQuibarTransicionBase::EstaOcupada())
+	{
+		Inactivo = 0.f;
+		return;
+	}
 	Inactivo += DeltaTime;
 	if (Inactivo >= TiempoInactividad)
 	{

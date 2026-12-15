@@ -1255,3 +1255,14 @@ Aviso del usuario: el resumen "¡NIVEL 3 COMPLETADO!" se veía mal (título tapa
 - Medido en el ejecutable, Intel HD 620, 1080p, primer arranque (Bajo, render 75 %): nivel 1 ~42 FPS (GPU 21 ms), nivel 2 47–62 FPS,
   nivel 3 32–35 FPS (GPU 26–28 ms). Media en nivel 1: ~30 FPS (GPU 30 ms). Presentación actualizada (diapositivas 16, 20 y 22).
 - Trampa: con el editor por MCP, `delete_unused_expressions` en un material y recompilar con PIE activo cerraron el editor (`!IsRooted()`).
+
+### 14-12-2026 (3) · Inactividad en la misión y verificación sin red
+
+- **La misión volvía al inicio a los ~20 s**: `AQuibarPlayerController` contaba la inactividad desde `BeginPlay`, mientras la pantalla
+  de carga (~10 s) seguía abierta. Ahora no cuenta mientras `UQuibarTransicionBase::EstaOcupada()`. Verificado en el ejecutable:
+  nivel 3 cargado a las 25:57, vuelta al selector a las 26:35 (≈ 30 s de misión visible).
+- **Sin red**: durante una partida del ejecutable, `Get-NetTCPConnection`/`Get-NetUDPEndpoint` del proceso no muestran conexiones
+  salientes (solo un puerto local en escucha del build Development).
+- Misión: la tabla se titula «MEJORES PUNTAJES».
+- **Build Shipping** empaquetado sin errores (`Saved/EmpaquetadoShipping`, 695 MB, incluye `Contenidos`). Prueba de estabilidad:
+  45 min seguidos con 34 partidas automáticas del nivel 1, sin cierres y con RAM estable (450–700 MB).
