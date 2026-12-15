@@ -345,3 +345,10 @@ Ver `Source/AI_Unreal_Test/QuibarPuntaje.h`: bono = segundos ganados sobre el ti
 | `UQuibarGlifoWidget` | C++ widget | `Crear(WidgetTree, Accion, Escala, bSoloMando)`: imagen del botón que cambia sola al cambiar de dispositivo. |
 | `/Game/Quibar/UI/Glifos/T_Glifo_*` | Texturas | `PS_Cruz`, `PS_Circulo`, `PS_Cuadrado`, `PS_Triangulo`, `PS_Palanca`, `Cruceta`, `Flechas` (fuente `SourceArt/Glifos/generar_glifos.py`). |
 | `UQuibarControlesWidget` | C++ widget | Panel CONTROLES del selector (MOVER / ELEGIR / VOLVER / AJUSTES): con mando, armado por código con `UQuibarGlifoWidget`; con teclado, `PanelPC` = textura `T_Sel_ControlesPC` (compuesta con `SourceArt/ControlesPC/componer_panel.py`) + textos. |
+
+## Calidad gráfica y sombra simple (14-12-2026)
+
+- `UQuibarCalidadSubsystem` (C++, GameInstance): perfiles F1 Bajo / F2 Medio / F3 Alto; **Bajo por defecto** en el kiosco; fija la resolución de render del perfil.
+- `UQuibarAmbienteSubsystem` (C++, World): recaptura las luces de cielo al cargar el nivel y crea `AQuibarSombraSimple`.
+- `AQuibarSombraSimple` (C++, no colocable): sombra circular bajo el personaje cuando las sombras están apagadas (Bajo). Valores editables: `Diametro`, `OpacidadMax`, `AlturaMax`, `DistanciaBusqueda`.
+- `/Game/Quibar/Materiales/M_SombraSimple`: material unlit Modulate de dos caras con degradado radial (excepción a `M_Kiosco_Base`: necesita mezcla, no es opaco). La carpeta se cocina siempre (`DirectoriesToAlwaysCook`).

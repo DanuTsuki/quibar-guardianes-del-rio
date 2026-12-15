@@ -8,7 +8,8 @@ class IInputProcessor;
 
 /**
  * Gestiona el perfil de calidad gráfica en runtime (Bajo=0, Medio=1, Alto=2) usando Config/DefaultScalability.ini.
- * - Al iniciar la sesión (GameInstance::Init), aplica Medio (1) si no existe un perfil previo guardado.
+ * - Al iniciar la sesión (GameInstance::Init), aplica Bajo (0) si no existe un perfil previo guardado (kiosco con
+ *   gráficos integrados). También fija r.ScreenPercentage del perfil (75/85/100), que el motor no aplicaba.
  * - Permite alternar en cualquier nivel o menú con F1 (Bajo), F2 (Medio) y F3 (Alto), o desde Blueprint/UI.
  */
 UCLASS()
@@ -28,6 +29,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Quibar|Calidad")
 	int32 ObtenerCalidadActual() const;
 
+	/** Primer arranque sin perfil guardado: aplica Bajo. Lo llama UQuibarAmbienteSubsystem al empezar cada nivel. */
+	void AplicarPerfilInicialSiFalta();
+
 private:
+	void AplicarCalidadInterna(int32 Nivel, bool bAvisar);
+
 	TSharedPtr<IInputProcessor> ProcesadorTeclas;
 };

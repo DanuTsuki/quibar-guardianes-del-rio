@@ -85,6 +85,7 @@ Definición completa de cada pieza: [Content/Quibar/README.md](Content/Quibar/RE
 | Audio (música, efectos, ambiente) | ✅ `UQuibarAudioSubsystem` (`ReproducirSFX`, `CambiarMusica`, `AcentoMusical`) + `/Game/Quibar/Audio/DA_BancoSonidos`; enums en `QuibarAudioTipos.h`; eventos comunes de los 3 niveles en `UQuibarAudioEventos` (tabla `ConfigDeNivel`), los propios en cada clase C++ con `UQuibarAudioSubsystem::Obtener(this)`; WAV fuente en `SourceArt/Audio` → `Quibar.Audio.Importar`; consola `Quibar.Audio.*`; ajustes del usuario (5 volúmenes guardados en el PC, slot `Quibar_AjustesAudio`) en `UQuibarAjustesSonidoWidget` (TAB/Y en el selector o `Quibar.Ajustes`) |
 | Timer, ranking, dificultad | `AC_Temporizador`, `AC_Ranking`/`SG_Ranking`, `DT_Dificultad` ⬜ |
 | HUD / menús | `WBP_HUD` (`ActualizarHUD` datos; ✅ `AnimarHUD`/`AnimarProgreso` animación), `WBP_Menu` (✅ intro animada, `IniciarCuenta` → cuenta 3-2-1-¡YA! → `Comenzar`; `AnimarMenu`/`Entrada`) |
+| Calidad gráfica, sombras, luz de cielo | `UQuibarCalidadSubsystem` (F1/F2/F3, Bajo por defecto, `r.ScreenPercentage` 75/85/100), `Config/DefaultScalability.ini` (Bajo sin sombras), `UQuibarAmbienteSubsystem` (recaptura SkyLight, crea la sombra), `AQuibarSombraSimple` + `M_SombraSimple`; ver docs/04 |
 | Glifos por mando | `QuibarDispositivo` + `UQuibarGlifoWidget` (teclado/Xbox/PlayStation) |
 | Entrada | `IMC_Quibar`, `IA_*`; mandos no XInput (PS4/PS5/otros): `QuibarMandos` (C++, SDL3 en `Source/ThirdParty/SDL3Quibar`), ver docs/02 |
 

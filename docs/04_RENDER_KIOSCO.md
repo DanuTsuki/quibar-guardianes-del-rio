@@ -57,3 +57,23 @@ manejo de pérdida de foco, modo "attract" y empaquetado Shipping. Ver `06_ESTAD
 ## Nivel 2 (lvl2): exposición fija
 
 `PP_Biobio` (PostProcessVolume unbound) usa `AutoExposureMethod = Manual` con `AutoExposureBias = 10`. En manual la exposición suma la cámara física (≈ EV 9,9), por eso bias 0 deja todo negro y 10 deja las emisivas/luces en su valor lineal. Las dos DirectionalLight necesitan `ForwardShadingPriority` distinto (sol 1, relleno 0) o UE avisa.
+
+## Perfiles de calidad y medición en el ejecutable (14-12-2026)
+
+- `UQuibarCalidadSubsystem`: F1 Bajo, F2 Medio, F3 Alto (se guarda en `GameUserSettings`). **Por defecto Bajo** si no hay perfil guardado:
+  lo aplica `AplicarPerfilInicialSiFalta` al empezar el primer nivel (en `Initialize` el motor lo pisaba con la calidad máxima).
+  Fija `r.ScreenPercentage` 75/85/100 con prioridad de código: la sección `ResolutionQuality` de `DefaultScalability.ini` no llegaba a la cvar.
+- `DefaultScalability.ini`: Bajo = `r.ShadowQuality=0` (sin sombras dinámicas). No poner `r.AntiAliasingMethod` en `[AntiAliasingQuality@N]`:
+  el motor lo rechaza y el `ensure` hace fallar la cocción.
+- `AQuibarSombraSimple` (la crea `UQuibarAmbienteSubsystem`): disco bajo el personaje con `M_SombraSimple` (unlit, **Modulate**, dos caras,
+  parámetro `Opacidad`). Solo se ve con `r.ShadowQuality 0` y si el nivel tiene un sol con sombras (niveles 1 y 3). Diámetro 190, intensidad 1,3.
+  Con 120 cm quedaba tapado por el cuerpo de Quíbar con la cámara trasera.
+- `UQuibarAmbienteSubsystem` recaptura las SkyLight "Captured Scene" a los 0,5 s y 3 s del BeginPlay: en el ejecutable la primera captura
+  salía negra y las sombras quedaban en negro puro (en el editor se veían grises).
+- Intel HD 620 (portátil de desarrollo, 1920×1080, ejecutable Development), nivel 1: A/B sobre ~31 ms de GPU: sin sombras −5 ms,
+  sin posprocesado −6 ms, sin niebla/cielo 0, resolución 70 % −11 ms. Con Bajo final: ~44 FPS (GPU ~20 ms). Las cifras varían varios FPS
+  entre corridas (temperatura, ventanas encima del juego).
+- Empaquetar: `RunUAT BuildCookRun -platform=Win64 -clientconfig=Development -build -cook -stage -pak -archive
+  -archivedirectory=Saved/Empaquetado` (Development conserva `stat fps/unit`; Shipping los quita).
+- El banco de sonidos y `M_SombraSimple` se cargan por ruta: sus carpetas van en `DirectoriesToAlwaysCook` (sin eso el ejecutable quedaba mudo).
+- Trampa MCP: recompilar un material con PIE activo, o `delete_unused_expressions`, cerró el editor (`Assertion failed: !IsRooted()`).
