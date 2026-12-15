@@ -153,10 +153,10 @@ void UQuibarMisionWidget::Construir()
 	Colocar(NuevaImagen(TEXT("Mision"), TEXT("T_Mision_FlechaAzul")), FVector2D(636.f, 401.f), FVector2D(76.f, 68.f));
 	Colocar(NuevaImagen(TEXT("Mision"), TEXT("T_Mision_FlechaVerde")), FVector2D(864.f, 401.f), FVector2D(76.f, 68.f));
 
-	// Mejores tiempos.
+	// Mejores puntajes (antes decía «tiempos», pero la tabla muestra puntos).
 	Colocar(NuevaImagen(TEXT("Mision"), TEXT("T_Mision_PanelTiempos")), FVector2D(1208.f, 206.f), FVector2D(630.f, 540.f));
 	Colocar(NuevaImagen(TEXT("Mision"), TEXT("T_Mision_Cronometro")), FVector2D(1256.f, 243.f), FVector2D(64.f, 64.f));
-	NuevoTexto(TEXT("MEJORES TIEMPOS"), 36, Blanco, ETextJustify::Center, FVector2D(1560.f, 275.f), FVector2D(420.f, 50.f), FVector2D(0.5f, 0.5f));
+	NuevoTexto(TEXT("MEJORES PUNTAJES"), 36, Blanco, ETextJustify::Center, FVector2D(1560.f, 275.f), FVector2D(420.f, 50.f), FVector2D(0.5f, 0.5f));
 	for (int32 i = 0; i < 5; ++i)
 	{
 		const float Y = FilaY + FilaPaso * i;

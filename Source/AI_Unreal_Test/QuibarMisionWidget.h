@@ -13,7 +13,7 @@ class UWidget;
 
 /**
  * Pantalla de misión ("¡AYUDA A QUÍBAR A ...!") que se muestra al empezar cada nivel (pack de Gemini "Briefing v2",
- * 25-11-2026): fondo del nivel, banner con el título, Quíbar señalando los 3 pasos de la misión, tabla de MEJORES TIEMPOS
+ * 25-11-2026): fondo del nivel, banner con el título, Quíbar señalando los 3 pasos de la misión, tabla de MEJORES PUNTAJES
  * (top 5 del nivel) y el botón ¡JUGAR!. Se arma por código sobre un lienzo de 1920x1080 escalado a pantalla completa;
  * las posiciones están medidas sobre los mockups del pack. Texturas en /Game/Quibar/Mision (T_Mision_*) y fondos
  * T_Carga_BG_N1..3 de /Game/Quibar/Carga.
