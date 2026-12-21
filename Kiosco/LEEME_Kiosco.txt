@@ -1,0 +1,37 @@
+QUIBAR Y SUS AVENTURAS - GUIA DEL KIOSCO (para el personal del centro)
+=====================================================================
+
+Esta carpeta ("Kiosco") viaja junto al juego. Tiene dos programas:
+  Iniciar_Quibar.bat     Abre el juego y lo vuelve a abrir solo si se cierra.
+  Respaldar_Quibar.bat   Copia los puntajes y los contenidos a un pendrive o disco.
+
+1. INSTALAR EN UN COMPUTADOR (nuevo o de reemplazo)
+   - Copie la carpeta completa del juego (la que tiene AI_Unreal_Test.exe) al computador, por ejemplo a C:\Quibar.
+   - Si el computador es nuevo, ejecute UNA vez: Engine\Extras\Redist\en-us\vc_redist.x64.exe
+   - Requisitos: Windows 10 de 64 bits, pantalla Full HD y control arcade, teclado o mando conectado.
+
+2. QUE SE ABRA SOLO AL ENCENDER
+   - Cree un acceso directo a Kiosco\Iniciar_Quibar.bat.
+   - Pulse las teclas Windows + R, escriba  shell:startup  y pulse Enter. Copie el acceso directo en esa carpeta.
+   - Desde ese momento el juego se abre al encender y, si se cierra, se vuelve a abrir en unos segundos.
+   - Para cerrar el juego a proposito: cierre primero la ventana negra del programa y despues el juego.
+
+3. RESPALDO SEMANAL
+   - Conecte el pendrive y ejecute:  Kiosco\Respaldar_Quibar.bat E:\Respaldos   (cambie E: por la letra del pendrive).
+   - Se crea una carpeta con fecha que guarda SaveGames (puntajes) y Contenidos (datos curiosos e imagenes).
+
+4. RESTAURAR
+   - Juego danado o borrado: copie otra vez la carpeta completa del juego desde el pendrive.
+   - Puntajes: copie la carpeta SaveGames del respaldo a  %LOCALAPPDATA%\AI_Unreal_Test\Saved\  (reemplazar).
+   - Contenidos: copie la carpeta Contenidos del respaldo dentro de la carpeta AI_Unreal_Test del juego (reemplazar).
+
+5. LO QUE EL JUEGO HACE SOLO
+   - Puntajes danados (corte de luz, disco con fallas): aparta el archivo como ".corrupto" y restaura la copia (".bak")
+     del ultimo archivo bueno. Si no hay copia, parte con la tabla vacia. No se cierra.
+   - contenidos_educativos.json con errores: usa los datos curiosos que trae el juego y anota el error en
+     Contenidos\registro_contenidos.txt.
+   - Si nadie toca el control durante 30 segundos, el juego vuelve a la pantalla de inicio.
+
+6. WINDOWS UPDATE
+   - Configuracion > Windows Update > Cambiar horas activas: elija el horario en que el centro esta abierto,
+     para que Windows no reinicie el equipo con visitantes.

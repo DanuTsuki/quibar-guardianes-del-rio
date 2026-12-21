@@ -1,5 +1,6 @@
 #include "QuibarAudioSubsystem.h"
 
+#include "QuibarSaveSeguro.h"
 #include "QuibarBancoSonidos.h"
 #include "QuibarAjustesAudioSave.h"
 #include "Components/AudioComponent.h"
@@ -62,9 +63,9 @@ void UQuibarAudioSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	// Volúmenes que el personal dejó en este PC (sobreviven a cerrar el juego o apagar el equipo).
-	if (UGameplayStatics::DoesSaveGameExist(SlotAjustes, 0))
 	{
-		if (const UQuibarAjustesAudioSave* Guardado = Cast<UQuibarAjustesAudioSave>(UGameplayStatics::LoadGameFromSlot(SlotAjustes, 0)))
+		// Carga segura (QuibarSaveSeguro): un archivo dañado no debe impedir que el juego abra.
+		if (const UQuibarAjustesAudioSave* Guardado = Cast<UQuibarAjustesAudioSave>(QuibarSaveSeguro::Cargar(SlotAjustes)))
 		{
 			Ajustes = Guardado->Ajustes;
 			UE_LOG(LogQuibarAudio, Log, TEXT("Ajustes de sonido cargados: general %.0f%%, música %.0f%%, ambiente %.0f%%, efectos %.0f%%, interfaz %.0f%%"),
@@ -99,7 +100,7 @@ void UQuibarAudioSubsystem::GuardarAjustes()
 		return;
 	}
 	Guardado->Ajustes = Ajustes;
-	const bool bOk = UGameplayStatics::SaveGameToSlot(Guardado, SlotAjustes, 0);
+	const bool bOk = QuibarSaveSeguro::Guardar(Guardado, SlotAjustes);
 	UE_LOG(LogQuibarAudio, Log, TEXT("Ajustes de sonido %s (general %.0f%%, música %.0f%%, ambiente %.0f%%, efectos %.0f%%, interfaz %.0f%%)"),
 		bOk ? TEXT("guardados") : TEXT("NO se pudieron guardar"), Ajustes.General * 100.f, Ajustes.Musica * 100.f,
 		Ajustes.Ambiente * 100.f, Ajustes.Efectos * 100.f, Ajustes.Interfaz * 100.f);

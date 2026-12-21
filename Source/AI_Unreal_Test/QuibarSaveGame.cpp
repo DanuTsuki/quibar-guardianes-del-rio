@@ -1,4 +1,5 @@
 #include "QuibarSaveGame.h"
+#include "QuibarSaveSeguro.h"
 #include "Kismet/GameplayStatics.h"
 
 namespace
@@ -16,12 +17,11 @@ namespace
 
 UQuibarSaveGame* UQuibarSaveGame::Cargar()
 {
-	if (UGameplayStatics::DoesSaveGameExist(SlotRecords, 0))
+	// Carga segura: un .sav dañado (corte de luz, disco con fallas) cerraba el juego al arrancar; ahora se aparta y se
+	// restaura la copia del último archivo bueno, o se parte con la tabla vacía.
+	if (UQuibarSaveGame* Existente = Cast<UQuibarSaveGame>(QuibarSaveSeguro::Cargar(SlotRecords)))
 	{
-		if (UQuibarSaveGame* Existente = Cast<UQuibarSaveGame>(UGameplayStatics::LoadGameFromSlot(SlotRecords, 0)))
-		{
-			return Existente;
-		}
+		return Existente;
 	}
 	return Cast<UQuibarSaveGame>(UGameplayStatics::CreateSaveGameObject(StaticClass()));
 }
@@ -71,7 +71,7 @@ int32 UQuibarSaveGame::GuardarRecord(const FRecordData& Nuevo)
 		}
 	}
 
-	UGameplayStatics::SaveGameToSlot(Datos, SlotRecords, 0);
+	QuibarSaveSeguro::Guardar(Datos, SlotRecords);
 	return Puesto;
 }
 
@@ -101,5 +101,5 @@ FText UQuibarSaveGame::FormatearTiempo(float Segundos)
 
 void UQuibarSaveGame::BorrarRecords()
 {
-	UGameplayStatics::DeleteGameInSlot(SlotRecords, 0);
+	QuibarSaveSeguro::Borrar(SlotRecords);
 }

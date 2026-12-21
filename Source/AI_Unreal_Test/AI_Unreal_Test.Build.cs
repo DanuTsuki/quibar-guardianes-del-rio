@@ -26,6 +26,17 @@ public class AI_Unreal_Test : ModuleRules
 			}
 		}
 
+		// Scripts de apoyo del kiosco (arranque que reabre el juego, respaldo y guía para el personal): viajan con el juego.
+		string Kiosco = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "Kiosco"));
+		if (Directory.Exists(Kiosco))
+		{
+			foreach (string Archivo in Directory.GetFiles(Kiosco, "*", SearchOption.AllDirectories))
+			{
+				string Relativo = Archivo.Substring(Kiosco.Length).TrimStart('\\', '/').Replace('\\', '/');
+				RuntimeDependencies.Add("$(ProjectDir)/Kiosco/" + Relativo, StagedFileType.NonUFS);
+			}
+		}
+
 		// Solo editor: Quibar.Audio.Importar (importa los WAV de SourceArt/Audio). Ver QuibarAudioEditor.cpp.
 		if (Target.bBuildEditor)
 		{
