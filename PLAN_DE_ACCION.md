@@ -1276,3 +1276,10 @@ Aviso del usuario: el resumen "¡NIVEL 3 COMPLETADO!" se veía mal (título tapa
 - **Carpeta `Kiosco/` (viaja con el juego, `Build.cs` la copia a `AI_Unreal_Test/Kiosco/`):** `Iniciar_Quibar.bat` (abre el juego y lo reabre si se cierra: forzando el cierre del proceso volvió en 4 s), `Respaldar_Quibar.bat` (copia `SaveGames` y `Contenidos` a un pendrive o disco) y `LEEME_Kiosco.txt` (instalar, arranque automático con `shell:startup`, respaldo, restauración, horas activas de Windows Update).
 - **Paquete:** `-prereqs` agrega `Engine/Extras/Redist/en-us/vc_redist.x64.exe`, necesario para instalar en un PC nuevo.
 - **Presentación (docente, 16-12):** objetivos específicos con su lista, diagramas de arquitectura e infraestructura con íconos, diapositiva «Riesgos y plan de contingencia» (8 casos), cuatro hitos de validación, fecha 23-12 y se elimina el diagrama de clases UML.
+
+## 22-12-2026 — Entregables de la Evaluación N.º 3 (manual técnico y modelo de datos)
+
+- Se redactaron, sobre la plantilla institucional, el **Manual técnico de implementación e instalación** (14 págs.) y el documento **Modelo de datos y almacenamiento** (11 págs.), en `docs/entrega/` (no se suben al repositorio, igual que `docs/defensa` y `docs/presentacion`).
+- El juego no usa base de datos: el segundo documento entrega el modelo entidad-relación de los datos persistentes (récords, ajustes de audio, datos curiosos), el diccionario, el procedimiento de respaldo y restauración, datos de prueba y los perfiles de uso (no hay cuentas ni contraseñas). La base MongoDB de `base_datos_mongo/` es de otra asignatura y no forma parte de la entrega.
+- `README.md` reescrito: requisitos, clonado con Git LFS, empaquetado, estructura de carpetas (estaba desactualizado).
+- Pendiente detectado: el repositorio es **privado** y está en una cuenta personal; hay que dar acceso al docente o traspasarlo a Colbún. Los gráficos integrados de un i5 de 2.ª generación podrían no soportar DirectX 11 SM5: confirmar el modelo del equipo del centro.
